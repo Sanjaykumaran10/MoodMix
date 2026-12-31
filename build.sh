@@ -25,5 +25,5 @@ cp "$OUT/resources.apk" "$OUT/unsigned.apk"
 if [ ! -f "$KEYSTORE" ]; then
  keytool -genkeypair -keystore "$KEYSTORE" -storepass:env MOODMIX_KEY_PASS -keypass:env MOODMIX_KEY_PASS -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=MoodMix Beta,O=MoodMix,C=IN' -storetype JKS
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:MOODMIX_KEY_PASS --key-pass env:MOODMIX_KEY_PASS --out "$OUT/MoodMix-0.4.0-beta.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose --print-certs "$OUT/MoodMix-0.4.0-beta.apk"
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:MOODMIX_KEY_PASS --key-pass env:MOODMIX_KEY_PASS --out "$OUT/MoodMix-1.0.0.apk" "$OUT/aligned.apk"
+"$BT/apksigner" verify --verbose --print-certs "$OUT/MoodMix-1.0.0.apk"

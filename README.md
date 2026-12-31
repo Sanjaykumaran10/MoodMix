@@ -1,6 +1,6 @@
-# MoodMix 0.4.0 beta
+# MoodMix 1.0.0
 
-An offline-first, Android WebView-based activity discovery app for personal use. The user interface is bundled locally; there are no online services, trackers, ads, sign-ins or Internet permission.
+An offline-first, Android WebView-based activity discovery app. Version 1.0.0 is the first direct-download release, retaining the feature set and appearance of the 0.4.0 beta. The user interface is bundled locally; there are no online services, trackers, ads, sign-ins or Internet permission.
 
 ## Features
 
@@ -37,7 +37,9 @@ An offline-first, Android WebView-based activity discovery app for personal use.
 
 ## Install
 
-Install the signed beta APK on Android 6/API 23 or newer with an up-to-date Android System WebView. The package targets Android 15 (API 35). Enable installation from the app you use to open the APK when Android requests it. The beta is intended for personal testing, not Play Store distribution. Version 0.4.0 uses the same package and beta signing certificate as 0.1.0, 0.2.0 and 0.3.0, so install it directly as an update without uninstalling. Future in-place upgrades must use package com.sanjay.moodmix and the same signing key; a production key should be chosen and backed up before public release.
+Install the signed [MoodMix 1.0.0 APK](https://portfolio-psi-six-95.vercel.app/downloads/MoodMix-1.0.0.apk) on Android 6/API 23 or newer with an up-to-date Android System WebView. The package targets Android 15 (API 35). Enable installation from the app you use to open the APK when Android requests it. This direct-download release is not a Google Play Store release.
+
+Version 1.0.0 (version code 5) retains the package `com.sanjay.moodmix` and the original signing certificate used across beta versions 0.1.0–0.4.0, allowing in-place upgrades. Do not uninstall the previous app; doing so removes local memories and settings. Device-specific camera, gallery and launcher-widget behavior still requires physical-device verification. Future upgrades must use the same package and signing certificate. Keep the original private signing key securely backed up. Independently built APKs using a different key cannot update the official APK in place.
 
 ## Build
 
@@ -45,10 +47,10 @@ The Android project contains its manifest, Java Android wrapper, original icon, 
 
 1. Install JDK 17 or newer and Android SDK platform 35 plus build-tools 35.0.0 (Android Studio SDK Manager or sdkmanager).
 2. Set ANDROID_HOME to the SDK directory.
-3. Run `./build.sh`. For an existing beta key set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS as environment variables. Keep signing keys out of source control.
-4. The signed APK is produced at build/MoodMix-0.4.0-beta.apk.
+3. Run `./build.sh`. For an existing signing key set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS as environment variables. Keep signing keys out of source control.
+4. The signed APK is produced at build/MoodMix-1.0.0.apk.
 
-The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The default generated beta keystore is stored outside the project, in ~/.android/moodmix-beta.jks. The original build's signing key is not included in this archive.
+The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The default locally generated test keystore is stored outside the project, in ~/.android/moodmix-beta.jks. The original build's signing key is not included in this archive.
 
 ## Browser development and smoke test
 
@@ -61,4 +63,4 @@ Set FULL_ANIMATION=1 to exercise the full 3.4-second rotation; otherwise the tes
 
 No INTERNET permission; the native WebView only serves a fixed allowlist of packaged assets under a private virtual HTTPS origin. Its JavaScript bridge implements theme, haptic feedback, and user-initiated camera/gallery selection. Network calls and arbitrary navigation are blocked. No credentials are needed. Do not operate the app while driving.
 
-Phase 2B beta does not include cloud synchronization, background reminders, a advanced analytics, friend challenges, public publishing or monetization.
+Version 1.0.0 does not include cloud synchronization, background reminders, advanced analytics, friend challenges, app-store distribution or monetization.
