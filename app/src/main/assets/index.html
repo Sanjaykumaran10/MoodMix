@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f8f6ef"><title>MoodMix</title><link rel="stylesheet" href="style.css"></head>
+<body><div id="app">
+<header class="top"><button class="brand" onclick="go('home')" aria-label="MoodMix home"><span class="mark"><span>✳</span></span>mood<span class="mix">mix</span><span class="brand-dot">.</span></button><button id="theme" class="icon-btn" onclick="toggleTheme()" aria-label="Change theme">☾</button></header>
+<main id="screen" aria-live="polite"></main>
+<nav class="nav" aria-label="Main navigation">
+<button data-page="home" onclick="go('home')"><span>⌂</span>Home</button><button data-page="spin" onclick="go('spin')"><span>✳</span>Mix</button><button data-page="remedies" onclick="go('remedies')"><span>♡</span>Remedies</button><button data-page="history" onclick="go('history')"><span>▤</span>Activity</button><button data-page="profile" onclick="go('profile')"><span>⚙</span>You</button>
+</nav>
+</div><div id="overlay" class="overlay" hidden onclick="if(event.target===this)closeSheet()"></div><div id="toast" class="toast" role="status"></div><script src="activities.js"></script><script src="remedies.js"></script><script src="memories.js"></script><script src="widgets.js"></script><script src="app.js"></script></body></html>

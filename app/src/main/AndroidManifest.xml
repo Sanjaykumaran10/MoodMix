@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.sanjay.moodmix" android:versionCode="4" android:versionName="0.4.0">
+  <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="35"/>
+  <application android:label="MoodMix" android:icon="@drawable/ic_moodmix" android:allowBackup="false" android:supportsRtl="true" android:theme="@style/AppTheme" android:usesCleartextTraffic="false" android:enableOnBackInvokedCallback="false">
+    <provider android:name=".CaptureProvider" android:authorities="com.sanjay.moodmix.capture" android:exported="false" android:grantUriPermissions="true"/>
+    <receiver android:name=".MixWidgetProvider" android:label="@string/widget_mix_label" android:exported="false">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_mix_info"/>
+    </receiver>
+    <receiver android:name=".RemedyWidgetProvider" android:label="@string/widget_remedy_label" android:exported="false">
+      <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/><action android:name="android.intent.action.DATE_CHANGED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_remedy_info"/>
+    </receiver>
+    <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden" android:windowSoftInputMode="adjustResize">
+      <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+    </activity>
+  </application>
+</manifest>

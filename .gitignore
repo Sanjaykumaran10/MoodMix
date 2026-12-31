@@ -1,0 +1,13 @@
+# Generated Android artifacts and local tooling
+/build/
+*.apk
+*.idsig
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+local.properties
+node_modules/
+__pycache__/
+.DS_Store

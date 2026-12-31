@@ -1,0 +1,28 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/mix_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_mix_bg"
+    android:paddingStart="15dp" android:paddingEnd="15dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="✳  MOODMIX" android:textColor="#DAFA98" android:textSize="11sp"
+        android:letterSpacing="0.09" android:textStyle="bold" android:includeFontPadding="false" />
+    <TextView android:id="@+id/mix_title" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:layout_marginTop="4dp" android:gravity="center_vertical"
+        android:text="Take a walk and notice three small things."
+        android:textColor="#FFFCF6" android:textSize="18sp" android:textStyle="bold"
+        android:maxLines="3" android:ellipsize="end" android:includeFontPadding="true"/>
+    <TextView android:id="@+id/mix_meta" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Movement · 10 min" android:textColor="#D9D5F3" android:textSize="11sp"
+        android:maxLines="1" android:ellipsize="end" android:includeFontPadding="false"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="34dp"
+        android:orientation="horizontal" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/mix_shuffle" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:gravity="center" android:background="@drawable/widget_mix_button"
+            android:text="↻  Shuffle" android:textColor="#292D26" android:textStyle="bold" android:textSize="13sp"
+            android:contentDescription="Shuffle a new activity" />
+        <TextView android:id="@+id/mix_open" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:layout_marginStart="8dp" android:gravity="center"
+            android:background="@drawable/widget_open_button" android:text="Open →"
+            android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="13sp"
+            android:contentDescription="Open this activity in MoodMix"/>
+    </LinearLayout>
+</LinearLayout>

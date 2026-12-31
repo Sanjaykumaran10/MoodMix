@@ -1,0 +1,17 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/remedy_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/widget_remedy_bg"
+    android:paddingStart="13dp" android:paddingEnd="13dp" android:paddingTop="10dp" android:paddingBottom="10dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="♡  LIFE REMEDY"
+        android:textColor="#635989" android:letterSpacing="0.04" android:textStyle="bold" android:textSize="10sp"
+        android:includeFontPadding="false" android:maxLines="1" />
+    <TextView android:id="@+id/remedy_feeling" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="If you're confused" android:textColor="#635989" android:textSize="11sp"
+        android:layout_marginTop="6dp" android:maxLines="2" android:includeFontPadding="false" />
+    <TextView android:id="@+id/remedy_text" android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1" android:gravity="center_vertical" android:text="Write down your thoughts."
+        android:textColor="#35304F" android:textSize="16sp" android:textStyle="bold" android:maxLines="4"
+        android:ellipsize="end" android:includeFontPadding="true"/>
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Open remedies →"
+        android:textColor="#635989" android:textSize="10sp" android:textStyle="bold" android:maxLines="1" />
+</LinearLayout>

@@ -1,0 +1,522 @@
+# Career · technology and work
+Career
+5|low|HOC|Review one Java keyword and explain it in your own words
+10|mid|HOC|Solve a warm-up array or string challenge
+20|mid|HO|Solve a Java DSA problem from your practice list
+15|mid|HO|Refactor one small function in an old project
+10|low|HOC|Sketch the flow of an API request from client to database
+15|mid|HO|Write a SQL query using a window function with sample data
+10|mid|HO|Compare two Git commands by testing them in a scratch repository
+15|mid|HO|Review a past coding mistake and write a better solution
+20|mid|HO|Implement a small stack or queue in Java
+10|low|HOC|Explain a Spring Boot annotation in plain English
+20|mid|HO|Draw the components of a URL shortener
+15|mid|HO|Practice writing unit tests for a simple Java method
+10|low|HOC|Read one page of official technology documentation
+15|mid|HO|Investigate the time complexity of a familiar algorithm
+10|low|HOC|Learn a Linux command and its most useful option
+15|mid|HO|Write a mock API contract for a restaurant menu
+20|mid|HO|Build a tiny REST endpoint in a practice project
+15|mid|HO|Solve a database indexing thought experiment
+10|mid|HOC|Describe a backend issue in a two-minute English update
+10|low|HOC|Draw one TCP connection handshake
+15|mid|HO|Review a public repository's README and architecture
+15|mid|HO|Write a small shell script to automate a repetitive task
+10|low|HOC|Explore the difference between caching and indexing
+20|mid|HO|Design a simple database schema for a library
+15|mid|HOC|Practice one interview question without looking at the answer
+10|mid|HO|Identify an improvement in your portfolio's project description
+15|mid|HO|Draft a professional message explaining a technical blocker
+20|mid|HO|Try a small Spring dependency injection example
+10|low|HOC|Explain a semiconductor manufacturing stage to yourself
+15|mid|HO|Plan one feature of a side project on paper
+Learning
+5|low|HOC|Learn five useful words in a language you are studying
+10|low|HOC|Read an article about a topic you rarely explore
+15|mid|HOC|Explore how a technology used in everyday life works
+10|low|HOC|Watch an educational video and summarize the key idea
+10|mid|HOC|Recall five concepts you learned this week without notes
+15|mid|HOC|Learn a simple phrase in Kannada or another local language
+10|low|HOC|Discover the origin of a familiar everyday word
+15|mid|HO|Make five flashcards on a topic you find difficult
+20|mid|HO|Read a chapter or section of a nonfiction book
+10|low|HOC|Learn one interesting fact about a different country
+10|mid|HOC|Practice a short spoken English self-introduction
+15|mid|HOC|Learn one networking concept and find a daily example
+15|mid|HO|Make a mind map explaining a complex subject
+5|low|HOC|Read a poem and reflect on one line
+10|low|HOC|Discover the history behind a familiar invention
+15|mid|HOC|Learn how compound interest works using a simple example
+10|mid|HOC|Practice explaining a news topic in three sentences
+20|mid|HO|Learn the basics of a new board game
+10|low|HOC|Discover a plant or animal found in your region
+15|mid|HO|Write down questions about a science topic and research one
+15|mid|HOC|Read about a scientist or engineer whose work interests you
+5|low|HOC|Learn a new keyboard shortcut
+10|low|HOC|Discover the meaning of an unfamiliar technical acronym
+20|mid|HO|Try an introductory lesson on a subject outside your field
+10|mid|HOC|Learn a simple geography fact using a map
+15|mid|HO|Compare two learning methods and try one
+10|low|HOC|Read a short story in a language you want to improve
+10|mid|HOC|Create an analogy for something complicated
+15|mid|HO|Practice recalling information after closing your notes
+15|mid|HOC|Find out how a familiar product travels from factory to shop
+Move
+5|low|HO|Stand up and gently stretch your shoulders
+10|mid|HX|Take a comfortable walk around your neighborhood
+5|low|HO|Do a few gentle neck and posture movements
+15|mid|HX|Walk along a familiar route without looking at your phone
+10|mid|H|Dance to a song you enjoy
+5|low|H|Stretch your wrists and hands after screen time
+10|mid|H|Practice a comfortable bodyweight movement routine
+5|low|HO|Take a standing break and reset your posture
+15|mid|HX|Take a scenic walk and notice three details
+10|mid|H|Try a gentle beginner yoga sequence
+15|mid|H|Practice a movement skill at a comfortable pace
+5|low|HO|Do a gentle ankle mobility routine
+10|mid|HX|Walk to a nearby errand instead of using transport if safe
+5|mid|H|Practice a few controlled sit-to-stand movements
+10|mid|H|Try slow balance exercises beside a stable support
+15|mid|HX|Walk a different safe route near home
+5|low|HO|Stretch your upper back gently
+20|high|HX|Go for a leisurely bicycle ride on a safe route
+15|mid|H|Follow a familiar low-impact exercise routine
+10|mid|HX|Make a short walking playlist and take it outside
+5|low|HO|Check your workstation posture and make one adjustment
+15|mid|HX|Take a morning nature walk
+10|low|H|Try a gentle full-body stretching session
+20|mid|HX|Practice a sport you already enjoy in a safe space
+5|mid|H|Do an easy round of stepping movements
+15|mid|H|Practice basic dance steps
+10|low|HX|Find a quiet outdoor spot and stretch comfortably
+20|mid|HX|Walk in a park and enjoy the surroundings
+10|mid|H|Try a short mobility routine for hips and shoulders
+15|mid|HX|Invite someone for a relaxed walk
+Creative
+5|low|HOC|Sketch an object you can see nearby
+10|mid|HOC|Invent a logo for a fictional small business
+15|mid|HO|Write a short story with an unexpected ending
+10|low|HOC|Take a photograph of an interesting texture or shadow
+15|mid|H|Make an origami shape using scrap paper
+20|mid|HO|Design a mobile app screen for a silly idea
+10|mid|HOC|Write ten unusual inventions in a notebook
+15|mid|HO|Make a collage using old magazines or photos
+10|low|HOC|Draw a tiny comic about your day
+15|mid|H|Make a simple greeting card for someone
+10|mid|HOC|Imagine a fictional town and name its landmarks
+15|mid|HO|Write a short poem about rain or sunshine
+20|mid|HO|Create a mood board for your dream workspace
+10|low|HOC|Photograph five objects with the same color
+15|mid|HO|Make a small paper bookmark
+20|mid|H|Try a new drawing technique with pencils
+10|mid|HOC|Write a six-word story
+15|mid|HO|Design an imaginary movie poster
+10|low|HOC|Describe a random object as if it were a museum exhibit
+15|mid|H|Make a decorative pattern using geometric shapes
+20|mid|HO|Create a simple animation storyboard
+10|mid|HOC|Invent names and concepts for three new apps
+15|mid|H|Try hand lettering a favorite word
+5|low|HOC|Doodle continuously for five minutes
+10|mid|HOC|Write a conversation between two imaginary characters
+20|mid|H|Create a small craft from materials you already have
+15|mid|HO|Design a personalized phone wallpaper
+10|low|HOC|Record a tiny audio diary about a memorable moment
+15|mid|HO|Create a fictional map of an island
+20|mid|H|Rearrange a shelf into a pleasing arrangement
+Social
+5|low|HOC|Send a kind message to someone you appreciate
+10|low|HOC|Call a family member and ask how their day is going
+10|low|HOC|Reconnect with a friend you have not spoken to recently
+5|low|HOC|Thank someone who helped you this week
+15|mid|HOX|Invite someone for tea or a short chat
+10|low|HOC|Ask someone about a hobby they enjoy
+5|low|HOC|Share a useful learning resource with a friend
+10|mid|HO|Teach someone a simple skill you know
+15|mid|H|Play a quick word game with someone
+10|low|HOC|Write a thoughtful birthday message for an upcoming occasion
+5|low|HOC|Send an encouraging note to someone preparing for a goal
+15|mid|HOX|Plan a low-cost weekend activity with a friend
+10|mid|HO|Ask a colleague about a topic they are interested in
+5|low|HOC|Share an old photo with the person in it if appropriate
+10|low|HOC|Check in with a person who lives far away
+15|mid|HX|Help a family member with a small household task
+10|mid|HO|Offer to review a friend's short project or idea
+5|low|HOC|Give a genuine compliment to someone
+15|mid|H|Make a playlist to share with a friend
+10|low|HOC|Ask an older relative about a childhood memory
+20|mid|HX|Take a short walk with a friend if available
+10|low|HOC|Send a supportive message to a colleague
+15|mid|H|Plan a family game night
+5|low|HOC|Write a thank-you note for someone you admire
+15|mid|H|Cook or prepare a simple snack together
+10|low|HOC|Ask a friend to recommend a book or film
+10|mid|HO|Practice active listening in a conversation
+15|mid|H|Make a small handmade gift
+5|low|HOC|Share one thing you learned today with someone
+15|mid|HX|Find a safe local volunteering opportunity to explore later
+Reset
+5|low|HOC|Sit quietly and let your attention settle
+5|low|HOC|Write down one worry and one possible next step
+10|low|H|Listen to a song with your eyes closed if safe
+5|low|HOC|Take a screen-free pause
+10|low|HOC|Write three things you appreciate today
+10|low|HX|Sit outside and notice the sounds around you
+5|low|HOC|Try comfortable slow breathing without holding your breath
+10|low|H|Make a cup of tea and enjoy it without scrolling
+15|low|H|Read a few pages of a light novel
+10|low|HOC|Reflect on a small win from this week
+5|low|HOC|Notice five ordinary things around you
+15|low|H|Rest in a comfortable position for a short while
+5|low|HOC|Write a gentle reminder to your future self
+10|low|H|Listen to calming ambient sounds
+10|low|HOC|Set aside an unhelpful task and choose one manageable thing
+5|low|HOC|Look out a window and observe the sky
+15|low|H|Take a warm shower if convenient
+10|low|HOC|List three things that are within your control
+5|low|HOC|Give yourself a moment without any goal
+10|low|H|Spend a quiet few minutes with a pet if you have one
+15|low|HX|Watch the clouds from a comfortable safe spot
+10|low|HOC|Write a page of thoughts without editing
+5|low|HOC|Pause notifications for a short break
+10|low|H|Listen to a familiar comforting album track
+15|low|H|Prepare a cozy space for reading
+5|low|HOC|Identify one thing you can postpone without harm
+10|low|HOC|Think of a place where you feel at ease
+10|low|HOC|Reflect on what made today feel good
+15|low|H|Try a short guided relaxation session
+5|low|HOC|Take a moment to appreciate your surroundings
+Explore
+10|mid|HX|Explore a safe familiar neighborhood street from a new angle
+20|mid|HX|Visit a nearby public park during opening hours
+15|mid|HX|Look for interesting architectural details on a walk
+10|low|HOC|Discover a museum you would like to visit someday
+15|mid|HX|Find a public place with a nice view and enjoy it
+20|mid|HX|Visit a local bookstore and browse if convenient
+10|low|HOC|Explore a map of a city you have never visited
+15|mid|HX|Look for three kinds of plants on a safe walk
+20|mid|HX|Explore a nearby market without needing to buy anything
+10|low|HOC|Find out about a local cultural tradition
+15|mid|HX|Try a safe photography walk focused on reflections
+20|mid|HX|Visit a library if one is nearby and open
+10|low|HOC|Browse ideas for a future day trip
+15|mid|HX|Find a public mural or interesting building
+10|low|HOC|Explore a virtual museum or gallery
+20|mid|HX|Try a new walking route in a familiar safe area
+15|mid|HX|Look for interesting birds without disturbing them
+10|low|HOC|Learn one historical fact about your own hometown
+20|mid|HX|Visit a small local shop you have not explored before
+15|mid|HX|Take photos of interesting signs or patterns
+10|low|HOC|Discover a new regional food you might try later
+20|mid|HX|Explore a public garden or green space if accessible
+10|low|HOC|Choose a country and explore its music and landmarks online
+15|mid|HX|Take a short walk at an unusual but safe time of day
+15|mid|HX|Find a peaceful spot to watch the evening light
+10|low|HOC|Research one local festival or community event
+20|mid|HX|Visit a neighborhood sports ground if open and safe
+15|mid|HX|Try a city photo theme such as doors or balconies
+10|low|HOC|Learn about a trail or landmark you might visit later
+20|mid|HX|Try a new café or tea stall if you want and it fits your budget
+Organize
+5|low|HO|Clear one small section of your desk
+10|mid|HO|Organize your downloads folder
+5|low|HOC|Remove a few unnecessary screenshots
+15|mid|H|Sort one drawer or shelf
+10|low|HOC|Write tomorrow's top three priorities
+10|mid|HOC|Review your bookmarks and keep the useful ones
+15|mid|H|Fold or organize a small stack of clothes
+5|low|HO|Put five misplaced items back where they belong
+10|mid|HO|Clean your keyboard and desk safely
+10|low|HOC|Review subscription reminders or upcoming bills
+15|mid|HO|Rename and organize a few personal documents
+10|mid|H|Prepare your bag for tomorrow
+5|low|HOC|Unsubscribe from one unwanted email newsletter
+10|mid|HO|Create a simple weekly checklist
+15|mid|H|Sort out one bag or pouch
+5|low|HOC|Write down an annoying repetitive task to simplify
+10|mid|HOC|Archive or organize old notes
+10|low|HOC|Review your calendar for the next few days
+15|mid|H|Organize cables in one area
+5|low|HO|Refill your water bottle and reset your workspace
+10|mid|H|Clean and arrange your shoes
+15|mid|HO|Make a small backup plan for important personal files
+5|low|HOC|Choose one task you can finish before the day ends
+10|mid|HOC|Arrange useful app shortcuts on your phone
+15|mid|H|Choose a few items to donate if you no longer need them
+10|mid|HOC|Review your goals and choose one next step
+5|low|HO|Tidy a small corner of your room
+10|mid|HOC|Update one forgotten entry in your task list
+15|mid|H|Prepare a simple shopping list for the week
+10|mid|HOC|Review how you spent yesterday and plan a small improvement
+Play
+5|low|HOC|Solve a short riddle
+10|mid|HOC|Try a small Sudoku puzzle
+15|mid|HO|Play a relaxed chess game
+10|low|HOC|Discover a song from a genre you rarely listen to
+15|mid|H|Try a card game you already have
+10|mid|HOC|Play a word association game
+15|low|H|Watch a short comedy clip
+10|mid|HOC|Challenge yourself to name cities in alphabetical order
+20|mid|H|Play a favorite video game for a short session
+10|low|HOC|Make a small playlist of songs that remind you of school
+15|mid|H|Try building something with objects you have
+10|mid|HOC|Solve a logic puzzle
+20|mid|H|Try a new recipe using ingredients you already own
+5|low|HOC|Invent a harmless silly nickname for a household object
+15|mid|H|Practice a simple magic trick
+10|mid|HOC|Try a short crossword
+15|low|H|Watch the first few minutes of a documentary
+10|mid|HOC|Make a list of films you would like to watch
+20|mid|H|Try solving a Rubik's Cube or another puzzle
+5|low|HOC|Look through an old photo album
+15|mid|H|Play a quick board game with someone if available
+10|mid|HOC|Try a mental arithmetic puzzle
+15|mid|H|Learn to make a paper airplane and test it safely
+10|low|HOC|Discover a funny or interesting harmless trivia fact
+20|mid|H|Try drawing a familiar character from imagination in your own style
+5|low|HOC|Choose a random letter and name ten words beginning with it
+15|mid|H|Try a new snack combination you enjoy
+10|mid|HOC|Make up a quiz of five questions for a friend
+15|mid|H|Play a memory matching game
+10|low|HOC|Plan your ideal lazy Sunday on paper
+Build
+10|low|HOC|Brainstorm three problems worth solving for people around you
+15|mid|HO|Sketch the home screen of a new utility app
+10|mid|HOC|Think of a feature to improve your savings app
+15|mid|HO|Create a tiny mockup for a daily habit tool
+10|low|HOC|Write a one-sentence pitch for a fictional SaaS business
+15|mid|HO|Compare two ways to price a fictional product
+20|mid|HO|Build a small reusable HTML component
+10|mid|HOC|Write a list of things users might find confusing in an app
+15|mid|HO|Draw an onboarding journey for a personal tool
+10|low|HOC|Look at a product you use and identify its main value
+20|mid|HO|Create a simple prototype of a one-screen app
+15|mid|HO|Draft a project README for a new idea
+10|mid|HOC|Identify a problem a local store might want to automate
+15|mid|HO|Plan an MVP with only three essential features
+10|low|HOC|Brainstorm names for a new product
+20|mid|HO|Make a simple flowchart for an automation workflow
+15|mid|HO|Explore what makes one open-source project easy to use
+10|mid|HOC|Define one experiment to validate an app idea
+15|mid|HO|Write a tiny product feedback questionnaire
+15|mid|HO|Redesign a confusing part of an original personal project
+10|low|HOC|Read about a founder's product strategy
+20|mid|HO|Try implementing a simple productivity shortcut
+15|mid|HO|Sketch a dashboard that communicates one clear metric
+10|mid|HOC|Write down a project idea for your GitHub portfolio
+15|mid|HO|Design a small icon for your own app
+10|low|HOC|Think of a user group whose needs are often overlooked
+20|mid|HO|Create a small demo dataset for a personal app concept
+15|mid|HO|Write a simple plan for publishing a side project
+10|mid|HOC|List three free tools that could help build a product
+15|mid|HO|Choose one personal project and define its next small milestone
+# Personalized expansion: append only to retain the original activity IDs.
+Career
+10|mid|HOC|Trace the two-pointer pattern on a sorted array with a target sum
+15|mid|HO|Implement a fixed-size sliding window that calculates the maximum sum
+15|mid|HO|Practice prefix sums by answering five range-sum queries
+10|mid|HOC|Dry-run a hash map solution for finding duplicate values
+20|mid|HO|Implement binary search and test its boundary conditions
+15|mid|HO|Solve a small valid-parentheses problem using a stack
+20|mid|HO|Reverse a linked list and explain the pointer changes
+15|mid|HO|Write a breadth-first traversal for a tiny binary tree
+15|mid|HOC|Trace a depth-first search on a five-node graph
+20|mid|HO|Use a priority queue to find the three largest values
+15|mid|HO|Write a comparator to sort a list of Java objects by two fields
+10|mid|HOC|Explain why equals and hashCode must agree in Java
+15|mid|HO|Create a tiny example of immutable Java objects
+15|mid|HO|Practice Java Stream filtering and grouping on fictional order records
+20|mid|HO|Write a Java exception-handling example with a meaningful error message
+15|mid|HO|Compare ArrayList and LinkedList using a small operation-count experiment
+20|mid|HO|Build a Java producer-consumer example with a blocking queue
+15|mid|HO|Write unit tests for a method that handles empty input
+20|mid|HO|Create a Spring Boot health endpoint and check its response
+20|mid|HO|Design a consistent JSON error response for a REST API
+15|mid|HO|Sketch a REST API pagination contract and edge cases
+15|mid|HOC|Explain idempotency using a fictional payment or booking request
+20|mid|HO|Build a tiny JDBC example using prepared statements and dummy data
+15|mid|HO|Practice SQL CTEs using a fictional sales dataset
+20|mid|HO|Compare an SQL join and an EXISTS query on sample tables
+15|mid|HO|Write a safe PL/SQL procedure with input validation
+20|mid|HO|Practice handling a PL/SQL exception in a toy example
+15|mid|HO|Create a sample table and explain why a composite index column order matters
+20|mid|HO|Use an execution plan on a local sample query to identify expensive operations
+15|mid|HOC|Explain the difference between a temporary table and a materialized view
+15|mid|HO|Design a schema for user activities and completed tasks
+20|mid|HO|Draw a simple rate limiter using a token bucket
+15|mid|HOC|Sketch a cache-aside request flow and identify cache-miss behavior
+20|mid|HO|Design an asynchronous job queue with retries and dead-letter handling
+20|mid|HO|Write a short LLD for a parking allocation system
+15|mid|HO|Identify classes and relationships for a ticket booking prototype
+20|mid|HO|Draw a high-level design for a file upload service
+15|mid|HOC|Estimate request throughput for a hypothetical learning website
+15|mid|HOC|Compare vertical and horizontal scaling with one concrete example each
+15|mid|HO|Practice a Git branch and rebase on a disposable local repository
+20|mid|HO|Write a Dockerfile for a trivial local API
+15|mid|HO|Inspect a local container log and identify a sample startup issue
+15|mid|HOC|Draw how DNS resolution finds an address from a domain name
+15|mid|HOC|Explain the difference between HTTP status codes 401 and 403
+10|mid|HOC|Identify the role of a reverse proxy and load balancer in a diagram
+15|mid|HOC|Explain processes, threads and context switching in your own words
+20|mid|HO|Build a tiny shell pipeline that counts words in a sample log
+15|mid|HO|Practice Git bisect using a disposable repository with a known bug
+15|mid|HOC|Prepare a STAR-format explanation of a fictional performance improvement
+20|mid|HO|Review a previously solved DSA submission and add three missing edge cases
+Learning
+5|low|HOC|Practice a polite English question you could ask in a technical meeting
+10|low|HOC|Explain an API failure aloud using the words symptom, cause and next step
+10|low|HOC|Record a one-minute English progress update and listen for clarity
+10|mid|HOC|Practice asking a colleague for clarification without apologizing unnecessarily
+10|mid|HOC|Translate three familiar Tamil sentences into natural English
+10|low|HOC|Learn how to politely ask for directions in Kannada
+5|low|HOC|Learn three Kannada greetings or expressions for daily interactions
+10|low|HOC|Practice a short Hindi shopping conversation
+10|low|HOC|Read a technical paragraph and summarize it in plain English
+10|low|HOC|Learn one unfamiliar workplace abbreviation and use it in a sentence
+10|mid|HOC|Retell a simple story in English using a beginning, middle and end
+15|mid|HO|Create a vocabulary card with five words for explaining technical trade-offs
+10|low|HOC|Sketch the journey from silicon to a packaged semiconductor chip
+10|low|HOC|Explain the difference between front-end wafer fabrication and back-end packaging
+15|mid|HOC|Draw how a wafer is sorted, diced, assembled and tested
+15|mid|HOC|Explain lithography with a simple everyday analogy
+10|low|HOC|Compare a single-chip package and a multi-chip package
+15|mid|HO|Model a fictional production line with capacity, demand and a bottleneck
+15|mid|HO|Draw a hypothetical supply-chain hierarchy from product family to manufacturing steps
+10|low|HOC|Explain why lead time matters in a manufacturing plan
+15|mid|HOC|Describe the difference between a demand forecast and actual demand
+15|mid|HOC|Think through how an alternative component could reduce supply risk
+15|mid|HO|Build a small fictional weekly demand-versus-capacity table on paper
+10|low|HOC|Learn what wafer yield measures and why it matters
+10|low|HOC|Learn the meaning of inventory turnover using a simple hypothetical example
+15|mid|HO|Draw a Snowflake data loading flow using a sample CSV file
+15|mid|HOC|Compare a data warehouse and an operational database
+15|mid|HOC|Explain why separating compute and storage can be useful
+10|low|HOC|Revise one certification flashcard and create a simple analogy
+15|mid|HOC|Learn a cloud networking term and connect it to a home-network example
+10|low|HOC|Read about one open-source project and identify who benefits from it
+10|low|HOC|Summarize one technical article in three useful takeaways
+15|mid|HOC|Mentally explain one system design concept as if teaching a beginner
+10|low|HOC|Research one accessibility principle for mobile apps
+15|mid|HO|Turn a difficult learning concept into a small diagram or flashcard
+Build
+15|mid|HO|Sketch a new learning challenge for your DSA roadmap
+20|mid|HO|Design a visual explanation of a sliding-window algorithm
+15|mid|HO|Draft a small interactive simulation for network packets
+15|mid|HO|Plan a simple system design tutorial with one architecture diagram
+20|mid|HO|Brainstorm a backend API feature for a fictional railway booking project
+15|mid|HO|Create a small test scenario for an online ticket availability feature
+15|mid|HO|Sketch a simple savings challenge dashboard
+15|mid|HO|Design a savings app milestone animation on paper
+15|mid|HO|Draft a privacy-friendly backup flow for a local voice notes app
+15|mid|HO|Design a speedier search experience for a recording and notes app
+20|mid|HO|Sketch a 3D manufacturing stage for a semiconductor learning website
+15|mid|HO|Create a storyboard for explaining a chip manufacturing process
+15|mid|HO|Plan one offline-first feature for a personal activity app
+10|mid|HOC|Think of three meaningful Life Remedies for your own app
+15|mid|HO|Design a tiny home-screen widget for a learning or wellness app
+15|mid|HO|Write a simple test checklist for an Android release
+15|mid|HO|Plan a rollback strategy for a hypothetical app update
+20|mid|HO|Draft a tiny GitHub Actions workflow for a sample Java project
+15|mid|HO|Sketch a minimal database for a personal job discovery tool
+15|mid|HOC|List three ways to filter irrelevant jobs in a job search app
+15|mid|HO|Design an onboarding flow for first-time users of a learning app
+10|mid|HOC|Pick one feature request and explain its value to a real user
+15|mid|HO|Write a landing page headline and benefit for an original app idea
+15|mid|HO|Draw a simple local-first sync architecture without personal data
+15|mid|HO|Design accessibility labels for a fictional app screen
+15|mid|HOC|Brainstorm a low-cost tool that would help a small neighborhood store
+20|mid|HO|Build a small sample expense categorizer with fictional data
+15|mid|HO|Plan a 30-second demo that explains one portfolio project
+15|mid|HO|Sketch a user feedback page with a simple issue reporting flow
+10|mid|HOC|Choose a side project and identify the next feature you can test in under 30 minutes
+Move
+5|low|HO|Stand up after a long coding session and gently loosen your shoulders
+10|low|HX|Take a relaxed walk around your neighborhood and notice the trees
+5|low|HO|Take a comfortable eye and posture break from your laptop
+15|mid|HX|Walk for part of a familiar commute if safe and convenient
+10|mid|H|Practice a few comfortable wall push-ups or another familiar movement
+10|mid|H|Try an easy no-equipment mobility routine in your room
+5|low|HO|Walk slowly around a safe corridor or open space
+15|mid|HX|Take a comfortable evening walk and leave work worries behind
+10|low|H|Follow a gentle stretching routine after sitting for a long time
+5|low|HO|Choose a comfortable movement break before returning to your study session
+Reset
+5|low|HOC|Write down the one thing that is occupying your attention right now
+5|low|HOC|Look away from your screen and notice the light around you
+10|low|H|Put on music you enjoy and simply listen without doing anything else
+5|low|HOC|Choose one worry that can wait until tomorrow
+10|low|HOC|Reflect on a skill you have improved since you started your career
+10|low|H|Give yourself a quiet break after a long workday
+5|low|HOC|Write one thing you did today that you are proud of
+10|low|HOC|Close unnecessary tabs and take a moment before starting something new
+5|low|HOC|Remind yourself that rest does not need to be earned
+10|low|H|Prepare a small relaxing evening routine before bedtime
+5|low|HOC|Write a reminder that a difficult problem need not be solved all at once
+10|low|HOC|Reflect on what gave you energy and what drained it today
+5|low|HOC|Set aside your study plan for a short, guilt-free break
+10|low|HX|Sit in a quiet public place and enjoy your surroundings
+5|low|HOC|Write one kind sentence to yourself about a recent mistake
+Social
+5|low|HOC|Send a message asking your parents how things are going at home
+10|low|HOC|Check in with your sister about something she is learning or enjoying
+10|low|HOC|Share a happy memory from your college days with a friend
+15|mid|HO|Offer a peer a short mock technical interview
+10|mid|HO|Ask a colleague how they learned a skill you admire
+10|low|HOC|Send an old classmate a friendly update about your life
+15|mid|HX|Make time for an unhurried tea conversation with someone you enjoy
+10|low|HOC|Ask a friend about their current goals and listen without giving advice
+5|low|HOC|Send a thank-you to someone who encouraged your career ambitions
+10|low|HOC|Recommend a useful free learning resource to someone preparing for a job
+Organize
+5|low|HOC|Choose one DSA topic to focus on in your next study block
+10|mid|HOC|Sort your learning notes into three useful categories
+10|mid|HO|Review the README of one of your own repositories and note an improvement
+10|low|HOC|Plan a small study activity that fits your next passenger commute
+5|low|HOC|Add one previously learned concept to a revision queue
+15|mid|HO|Create a simple checklist for testing your next app release
+10|low|HOC|Review your personal goals and pick a realistic next action
+10|mid|HO|Organize a folder of project screenshots and design assets
+10|low|HOC|List the skills you want to practice this week without scheduling every minute
+15|mid|HO|Review your locally saved study files and remove one unnecessary duplicate
+10|low|HOC|Review saved interview questions and mark one topic for revision
+10|mid|HO|Make a list of devices or tools needed for your upcoming project tasks
+5|low|HOC|Write a three-item checklist for finishing work before your evening break
+10|low|HOC|Review a few optional purchases and decide whether any can wait
+10|mid|HO|Create a small offline checklist for an upcoming weekend project
+Creative
+10|low|HOC|Sketch an imaginary future of a semiconductor chip under a microscope
+15|mid|HO|Design a tiny infographic explaining a computer networking concept
+10|low|HOC|Draw a comic about a developer debugging a stubborn issue
+15|mid|HO|Create a simple visual analogy for how a hash map works
+10|mid|HOC|Invent three names for a fictional productivity app
+15|mid|HO|Create a minimalist mood board for a future Android app
+10|low|HOC|Write a short Tamil poem or note about your favorite hometown memory
+15|mid|HO|Sketch one original loading animation inspired by coding
+10|low|HOC|Write a story about a small invention that helped a neighborhood
+15|mid|HO|Design a thank-you card for someone who supported you
+20|mid|HO|Create a short animation storyboard about passing data between services
+15|mid|HO|Draw an original app icon using only two colors and a simple shape
+10|low|HOC|Photograph an everyday scene that represents your life right now
+15|mid|HO|Sketch a simple chip package cutaway from your own understanding
+10|mid|HOC|Imagine a futuristic railway station and describe one useful feature
+Explore
+20|mid|HX|Find a quiet green corner in your neighborhood and enjoy it
+10|low|HOC|Read about an architectural style seen in South Indian cities
+15|mid|HX|Notice three interesting street signs or storefront designs during a safe walk
+10|low|HOC|Learn one interesting cultural fact about Bengaluru
+15|mid|HX|Explore a safe public space with a theme of finding unusual colors
+20|mid|HX|Browse a nearby public library or bookshop if it is open
+10|low|HOC|Discover the history of a traditional Tamil or Kannada craft
+10|low|HOC|Research a free cultural event you might enjoy attending later
+15|mid|HX|Take a safe photo walk focused on everyday city life
+10|low|HOC|Explore a virtual tour of a science or technology museum
+Play
+5|low|HOC|Play a quick game of naming algorithms by their clues
+10|mid|HOC|Try solving a logic grid puzzle with three fictional characters
+10|low|HOC|Listen to a favorite Tamil song and enjoy a complete break
+15|mid|H|Play one short round of a game you already enjoy
+5|low|HOC|Challenge yourself to recall five fun facts from your college days
+10|mid|HOC|Try a word game using English technical vocabulary as clues
+10|low|HOC|Create a quiz about South Indian cities for yourself
+15|mid|H|Try a short creative building challenge in a sandbox game
+10|low|HOC|Choose an unfamiliar instrumental playlist for a relaxed break
+10|mid|HOC|Invent a simple riddle about a computer or a railway journey
