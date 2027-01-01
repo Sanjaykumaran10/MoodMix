@@ -95,3 +95,7 @@ Use `./build.sh --bundle` with BUNDLETOOL_JAR and BUNDLE_AAPT2 set to official t
 ## 1.0.5 — separate production identity and portable backup
 
 The original signing key is unavailable. The new permanent production application ID is **com.sanjay.moodmix.app**; the original app remains installed as com.sanjay.moodmix and retains its data. There is no automatic migration from old versions without an export. The separate backup test package com.sanjay.moodmix.backuptest can create password-protected portable backups for import into this new production app. See docs/backup-migration.md. The CI unsigned APK/AAB contain the new production identity. Do not install or publish until the new permanent signing key, certificate fingerprint, and real-device side-by-side restore have been verified. The release guard requires the public-only SHA-256 pin in docs/release-certificate.sha256, never a private key in the repository.
+
+### Permanent signing identity for the new package
+
+The owner-authorized new production certificate is recorded in `docs/release-certificate.sha256`. The release key is a password-protected RSA 3072-bit PKCS12 keystore stored privately outside source control. The first signed APK and AAB for com.sanjay.moodmix.app were verified with this exact certificate and unchanged app payloads. They are not yet published and the owner must install and verify the signed APK on a device before final release. The legacy app and its download remain unchanged.

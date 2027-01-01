@@ -10,7 +10,7 @@ This is a working checklist, not a representation that Google Play has approved 
 | Production application ID | `com.sanjay.moodmix.app` |
 | Version | 1.0.5 (10) |
 | Minimum / target Android API | 23 / 36 |
-| Distribution artifact | Validated unsigned App Bundle, pending authorized upload signing |
+| Distribution artifact | Verified AAB signed with new app certificate; confirm Play upload certificate before upload |
 | Ads / subscriptions / purchases | None in this build |
 | Accounts | None; optional device authentication is local |
 | Network | No INTERNET permission; local assets only. The privacy-policy link launches the system browser at the user's request. |
@@ -22,9 +22,9 @@ This is a working checklist, not a representation that Google Play has approved 
 ## 1. Protect upgrade compatibility and signing
 
 - [ ] Use the approved new production identity, com.sanjay.moodmix.app. Keep the original installation com.sanjay.moodmix intact. It cannot be upgraded or export its local data without the old key.
-- [ ] Create the new permanent app signing key, back it up privately, and pin its public certificate in docs/release-certificate.sha256. To preserve upgrades between the new sideloaded and Play distributions, enroll this new app signing key in Play App Signing; confirm Play upload certificate requirements.
+- [x] Create the new permanent app signing key and pin its public certificate in docs/release-certificate.sha256. The owner still needs to download and maintain two independent backups. To preserve upgrades between the new sideloaded and Play distributions, enroll this new app signing key in Play App Signing; confirm Play upload certificate requirements.
 - [ ] Register or select an authorized Play upload key and store it safely. Do not commit keystores, credentials or passphrases.
-- [ ] Sign the validated unsigned .aab privately using the registered upload signing key. Do not upload a debug/test-signed AAB, and do not assume the upload certificate is the distribution certificate.
+- [ ] Sign using the authorized Play upload certificate. The 1.0.5 candidate is already signed with the new permanent app signing certificate and validated; check whether Play accepts this certificate or requires a separate upload key. Do not upload a debug/test-signed AAB.
 - [ ] Verify new production package/version, signing certificate compatibility, backup/restore and the Play-generated APK. Never uninstall the original installation to resolve a signing mismatch.
 
 ## 2. Store listing draft
