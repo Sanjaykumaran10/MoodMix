@@ -8,7 +8,7 @@
     {
       "heading": "Scope",
       "paragraphs": [
-        "This policy applies to the offline MoodMix Android app (com.sanjay.moodmix), including versions 1.0.0, 1.0.1 and 1.0.2. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
+        "This policy applies to the offline MoodMix Android app (com.sanjay.moodmix), including versions 1.0.0, 1.0.1, 1.0.2 and 1.0.3. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
       ]
     },
     {
@@ -22,7 +22,7 @@
       "heading": "Camera, gallery and widgets",
       "paragraphs": [
         "If you choose Camera or Gallery, Android launches its camera or document picker. MoodMix receives only the image you select or capture, resizes and re-encodes it as JPEG, and stores the saved copy locally. Temporary camera copies are removed after processing; abandoned temporary copies are cleaned on a later capture. MoodMix does not request broad photo, storage or camera access.",
-        "Your selected activity filters and eligible activity titles are stored locally for Android home-screen widgets. Custom activity titles may be visible on a widget you choose to add, but memory photos, reflections and mood history are not shown on widgets. Your device's camera, document provider and launcher may handle their own information under their own policies. In version 1.0.2, the widget uses built-in activities only; custom activity titles remain inside MoodMix."
+        "Your selected activity filters and eligible activity titles are stored locally for Android home-screen widgets. Custom activity titles may be visible on a widget you choose to add, but memory photos, reflections and mood history are not shown on widgets. Your device's camera, document provider and launcher may handle their own information under their own policies. From version 1.0.2, the widget uses built-in activities only; custom activity titles remain inside MoodMix."
       ]
     },
     {
@@ -31,7 +31,7 @@
         "Your information is kept on your device until you delete it, clear MoodMix's app storage, or uninstall the app. You can remove an individual memory or delete a completed activity and its linked memory from the Activity tab. Favorite and custom activities can also be removed.",
         "MoodMix uses Android's app-private storage, blocks network loading in its embedded interface, and disables automatic app backup. In versions 1.0.0 and 1.0.1, memories and reflections do not yet have separate MoodMix-managed encryption or an app lock. Anyone with access to your unlocked app may see them. Do not use the app to store highly sensitive information.",
         "From version 1.0.2, saved activity history, preferences, notes, mood records and saved photo copies are encrypted with AES-GCM using a key maintained by Android Keystore. Older records are converted locally when the app opens. Optional app lock uses Android device authentication (supported biometrics or device credentials); MoodMix does not receive or store biometric information. This lock hides the app when it goes into the background and blocks app screenshots while enabled. Temporary camera files may exist before capture processing completes. Encryption does not guarantee protection on a compromised device or erasure of residual storage copies.",
-        "Version 1.0.2 also provides a Delete all data option under You → Privacy & security. After confirmation, Android clears the app’s local storage and closes the app. No original gallery image is deleted.",
+        "From version 1.0.2, the app also provides a Delete all data option under You → Privacy & security. After confirmation, Android clears the app’s local storage and closes the app. No original gallery image is deleted.",
         "There is no automatic cloud synchronization or portable backup. Clearing storage or uninstalling permanently removes local MoodMix records; it does not delete an original image already stored in your gallery or by another provider."
       ]
     },

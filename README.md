@@ -55,7 +55,7 @@ The Android project contains its manifest, Java Android wrapper, original icon, 
 4. For an isolated installable test, run `./build.sh --test`. This produces a separate `com.sanjay.moodmix.test` application named MoodMix Test, using a test-only key. It can coexist with your official MoodMix installation and cannot access its existing memories. Do not uninstall the official app to test.
 5. For an official in-place upgrade, set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS securely in your local environment (optional MOODMIX_STORE_PASS if different), then run `./build.sh --release` (the default). The build refuses to create a replacement release key and refuses to deliver an APK if its SHA-256 signing certificate does not match the existing 1.0.0 APK.
 
-The release APK is produced at build/MoodMix-1.0.2.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
+The release APK is produced at build/MoodMix-1.0.3.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
 
 The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The existing 1.0.0 APK remains the last distributed stable release until 1.0.1 has been device-tested and signed with the original certificate.
 
@@ -80,3 +80,7 @@ Version 1.0.0 does not include cloud synchronization, background reminders, adva
 - Optional native device authentication (strong biometrics or device credential on Android 11+, device credential on API 23–29). Lock covers the UI on backgrounding; Android screenshot blocking is enabled while locked. Device authentication is an app UI gate, not a separate biometric-bound encryption key.
 - Reset uses Android's app-data clearing API after explicit native confirmation. Custom activity titles are no longer shared with launcher widgets.
 - Phase 2 signing is isolated from both the stable installation and earlier test installation. The matching Phase 1 migration base and Phase 2 test APK share a CI-generated test key within the same run. Never uninstall stable MoodMix to test these APKs. Native Keystore, lock, photo migration, and erase behavior require Android device testing; browser tests exercise the JavaScript protocol using a mock bridge.
+
+## 1.0.3 lock-screen polish
+
+The native lock cover uses a responsive, scrollable MoodMix-branded layout with its own system-bar colors and a prominent unlock action. Authentication, screenshot protection, encryption, and deletion semantics are unchanged. The lock test builds use a new isolated package (`com.sanjay.moodmix.locktest`) so the CI test signer cannot conflict with an existing test installation.

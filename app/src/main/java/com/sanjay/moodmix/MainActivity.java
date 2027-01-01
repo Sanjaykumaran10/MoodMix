@@ -8,10 +8,6 @@ import android.hardware.biometrics.BiometricPrompt;
 import android.hardware.biometrics.BiometricManager;
 import android.os.CancellationSignal;
 import android.view.WindowManager;
-import android.widget.LinearLayout;
-import android.widget.Button;
-import android.widget.TextView;
-import android.view.Gravity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.widget.Toast;
@@ -45,7 +41,8 @@ import java.util.HashMap;
 
 public final class MainActivity extends Activity {
     private WebView web;
-    private LinearLayout lockCover;
+    private LockScreenView lockCover;
+    private boolean appDark=false;
     private boolean covered=false, resumed=false, unlockPending=false;
     private int authAction=0; // 1 unlock, 2 enable, 3 disable
     private static final int AUTH_REQUEST=1703;
@@ -60,9 +57,11 @@ public final class MainActivity extends Activity {
         lockCover.setVisibility(View.VISIBLE);
         lockCover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        setBars(appDark);
     }
     private void showUnlocked(){
         covered=false;lockCover.setVisibility(View.GONE);
+        setBars(appDark);
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         web.setVisibility(View.VISIBLE);
         if(!lockEnabled())getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
@@ -129,13 +128,9 @@ public final class MainActivity extends Activity {
         root = new FrameLayout(this);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1,-1));
-        lockCover=new LinearLayout(this);lockCover.setOrientation(LinearLayout.VERTICAL);
-        lockCover.setGravity(Gravity.CENTER);lockCover.setPadding(32,32,32,32);
-        lockCover.setBackgroundColor(Color.parseColor("#F7F5EF"));
-        TextView title=new TextView(this);title.setText("MoodMix is locked");title.setTextColor(Color.parseColor("#29264B"));title.setTextSize(24);title.setGravity(Gravity.CENTER);
-        TextView info=new TextView(this);info.setText("Authenticate with your device to view your memories.");info.setTextColor(Color.parseColor("#55516D"));info.setTextSize(16);info.setGravity(Gravity.CENTER);
-        Button unlock=new Button(this);unlock.setText("Unlock MoodMix");unlock.setOnClickListener(new View.OnClickListener(){public void onClick(View v){authenticate(1);}});
-        lockCover.addView(title);lockCover.addView(info);lockCover.addView(unlock);
+        lockCover=new LockScreenView(this,new View.OnClickListener(){
+            @Override public void onClick(View view){authenticate(1);}
+        });
         root.addView(lockCover,new FrameLayout.LayoutParams(-1,-1));lockCover.setVisibility(View.GONE);
         if(lockEnabled())showLocked();
         setContentView(root);
@@ -205,19 +200,22 @@ public final class MainActivity extends Activity {
         return new WebResourceResponse("text/plain", "UTF-8", 404, "Blocked", new HashMap<>(), new ByteArrayInputStream(new byte[0]));
     }
     private void setBars(boolean dark) {
-        int bg = Color.parseColor(dark ? "#17171F" : "#F7F5EF");
-        int nav = Color.parseColor(dark ? "#22222C" : "#FFFCF6");
+        appDark=dark;
+        int webBg=Color.parseColor(dark ? "#17171F" : "#F7F5EF");
+        int bg=covered?LockScreenView.BACKGROUND:webBg;
+        int nav=covered?LockScreenView.BACKGROUND:Color.parseColor(dark ? "#22222C" : "#FFFCF6");
+        boolean darkBars=covered||dark;
         root.setBackgroundColor(bg);
-        web.setBackgroundColor(bg);
+        web.setBackgroundColor(webBg);
         getWindow().setStatusBarColor(Build.VERSION.SDK_INT >= 35 ? Color.TRANSPARENT : bg);
         getWindow().setNavigationBarColor(Build.VERSION.SDK_INT >= 35 ? Color.TRANSPARENT : nav);
         if (Build.VERSION.SDK_INT >= 30) {
             WindowInsetsController c = getWindow().getInsetsController();
-            if(c != null) c.setSystemBarsAppearance(dark ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+            if(c != null) c.setSystemBarsAppearance(darkBars ? 0 : WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
                 WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
         } else {
-            int flags = dark ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
-            if (!dark && Build.VERSION.SDK_INT>=26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            int flags = darkBars ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            if (!darkBars && Build.VERSION.SDK_INT>=26) flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
             getWindow().getDecorView().setSystemUiVisibility(flags);
         }
     }

@@ -13,8 +13,8 @@ const bridge = read('app/src/main/java/com/sanjay/moodmix/MainActivity.java');
 const policy = JSON.parse(read('docs/privacy-policy.json'));
 const html = read('docs/privacy.html');
 assert.match(manifest, /package="com\.sanjay\.moodmix"/);
-assert.match(manifest, /android:versionCode="7"/);
-assert.match(manifest, /android:versionName="1\.0\.2"/);
+assert.match(manifest, /android:versionCode="8"/);
+assert.match(manifest, /android:versionName="1\.0\.3"/);
 assert.match(manifest, /android:minSdkVersion="23"/);
 assert.match(manifest, /android:targetSdkVersion="36"/);
 assert.match(manifest, /android:allowBackup="false"/);
@@ -85,3 +85,14 @@ assert.match(read('app/src/main/java/com/sanjay/moodmix/SecureStore.java'),/AES\
 assert.match(bridge,/clearApplicationUserData\(\)/);
 assert.match(bridge,/FLAG_SECURE/);
 console.log('PASS: privacy policy, offline security, native link dispatch, back navigation and existing local state preserved.');
+
+const lockView=read('app/src/main/java/com/sanjay/moodmix/LockScreenView.java');
+assert.match(lockView,/extends ScrollView/);
+assert.match(lockView,/setFillViewport\(true\)/);
+assert.match(lockView,/setOnClickListener\(unlockAction\)/);
+assert.match(lockView,/Unlock MoodMix/);
+assert.match(bridge,/new LockScreenView\(this,new View.OnClickListener/);
+assert.match(bridge,/web.setVisibility\(View.INVISIBLE\)/);
+assert.match(bridge,/boolean darkBars=covered\|\|dark/);
+assert.match(bridge,/BiometricPrompt.AuthenticationCallback/);
+console.log('PASS: native lock cover, adaptive layout, authentication delegation, and protected background state.');

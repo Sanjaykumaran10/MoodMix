@@ -7,7 +7,7 @@ MODE="${1:---release}"
 if [[ $# -gt 1 || ! "$MODE" =~ ^--(release|unsigned|test)$ ]]; then
   echo "Usage: $0 [--release|--unsigned|--test]" >&2; exit 2
 fi
-VERSION=1.0.2
+VERSION=1.0.3
 EXPECTED_CERT=9a765a671e601c8a25598fedfbac136e134191ce85b39b4eea8ee8c1847efadb
 
 if [[ "$MODE" == --release ]]; then
@@ -39,9 +39,9 @@ MANIFEST=app/src/main/AndroidManifest.xml
 if [[ "$MODE" == --test ]]; then
   # Test installs cannot overwrite or access the user's official MoodMix app.
   MANIFEST="$WORK/AndroidManifest.xml"
-  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.phase2test"/' \
-      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.phase2test.capture"/' \
-      -e 's/android:label="MoodMix"/android:label="MoodMix Phase 2 Test"/' \
+  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.locktest"/' \
+      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.locktest.capture"/' \
+      -e 's/android:label="MoodMix"/android:label="MoodMix Lock Test"/' \
       app/src/main/AndroidManifest.xml > "$MANIFEST"
   KEYSTORE="${MOODMIX_TEST_KEYSTORE:-$HOME/.android/moodmix-isolated-test.jks}"
   [[ ! -e "${MOODMIX_KEYSTORE:-/nonexistent}" || ! "$KEYSTORE" -ef "${MOODMIX_KEYSTORE:-/nonexistent}" ]] || {
