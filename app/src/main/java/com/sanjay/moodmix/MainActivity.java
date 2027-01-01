@@ -1,6 +1,17 @@
 package com.sanjay.moodmix;
 
 import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.AlertDialog;
+import android.app.KeyguardManager;
+import android.hardware.biometrics.BiometricPrompt;
+import android.hardware.biometrics.BiometricManager;
+import android.os.CancellationSignal;
+import android.view.WindowManager;
+import android.widget.LinearLayout;
+import android.widget.Button;
+import android.widget.TextView;
+import android.view.Gravity;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.widget.Toast;
@@ -34,6 +45,75 @@ import java.util.HashMap;
 
 public final class MainActivity extends Activity {
     private WebView web;
+    private LinearLayout lockCover;
+    private boolean covered=false, resumed=false, unlockPending=false;
+    private int authAction=0; // 1 unlock, 2 enable, 3 disable
+    private static final int AUTH_REQUEST=1703;
+    private CancellationSignal authCancellation;
+    private boolean lockEnabled(){return getSharedPreferences("moodmix_security",MODE_PRIVATE).getBoolean("lock",false);}
+    private boolean deviceSecure(){KeyguardManager manager=(KeyguardManager)getSystemService(KEYGUARD_SERVICE);return manager!=null&&manager.isDeviceSecure();}
+    private void showLocked(){
+        if(!lockEnabled())return;
+        covered=true;
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        web.setVisibility(View.INVISIBLE);
+        lockCover.setVisibility(View.VISIBLE);
+        lockCover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+    }
+    private void showUnlocked(){
+        covered=false;lockCover.setVisibility(View.GONE);
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        web.setVisibility(View.VISIBLE);
+        if(!lockEnabled())getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if(ready)web.evaluateJavascript("window.securityChanged && window.securityChanged()",null);
+    }
+    private void finishAuth(boolean success){
+        int action=authAction;authAction=0;authCancellation=null;
+        if(success){
+            if(action==2||action==3){
+                boolean saved=getSharedPreferences("moodmix_security",MODE_PRIVATE).edit().putBoolean("lock",action==2).commit();
+                if(!saved){Toast.makeText(this,"Could not change app lock.",Toast.LENGTH_LONG).show();return;}
+                if(action==2)getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+            }
+            if(resumed)showUnlocked();else unlockPending=true;
+        }else if(lockEnabled())showLocked();
+    }
+    private void authenticate(int action){
+        if(authAction!=0)return;
+        if(!deviceSecure()){
+            Toast.makeText(this,"Set a secure screen lock in Android Settings first. If you removed it while locked, reset MoodMix from Android app settings to regain access.",Toast.LENGTH_LONG).show();return;
+        }
+        authAction=action;
+        try{
+            if(Build.VERSION.SDK_INT>=30){
+                authCancellation=new CancellationSignal();
+                BiometricPrompt prompt=new BiometricPrompt.Builder(this)
+                    .setTitle(action==1?"Unlock MoodMix":action==2?"Enable MoodMix lock":"Disable MoodMix lock")
+                    .setSubtitle("Use your device authentication")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG|BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    .build();
+                prompt.authenticate(authCancellation,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
+                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){if(authAction==action)finishAuth(true);}
+                    @Override public void onAuthenticationError(int code,CharSequence message){if(authAction==action)finishAuth(false);}
+                });
+            }else{
+                KeyguardManager manager=(KeyguardManager)getSystemService(KEYGUARD_SERVICE);
+                Intent confirm=manager.createConfirmDeviceCredentialIntent("MoodMix","Confirm your device screen lock");
+                if(confirm==null){finishAuth(false);return;}startActivityForResult(confirm,AUTH_REQUEST);
+            }
+        }catch(Exception e){finishAuth(false);Toast.makeText(this,"Device authentication unavailable.",Toast.LENGTH_LONG).show();}
+    }
+    private void requestErase(){
+        if(covered)return;
+        new AlertDialog.Builder(this).setTitle("Delete all MoodMix data?")
+            .setMessage("This permanently removes all MoodMix memories, photos, mood history, favorites, settings and app lock from this installation. Original gallery photos are not deleted. The app will close.")
+            .setNegativeButton("Cancel",null).setPositiveButton("Delete all",(dialog,which)->{
+                if(covered)return;
+                ActivityManager manager=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
+                if(manager==null||!manager.clearApplicationUserData())Toast.makeText(this,"Unable to clear data. Use Android app storage settings.",Toast.LENGTH_LONG).show();
+            }).show();
+    }
     private FrameLayout root;
     private static final int PHOTO_REQUEST=1702;
     private Uri cameraUri;
@@ -49,6 +129,15 @@ public final class MainActivity extends Activity {
         root = new FrameLayout(this);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1,-1));
+        lockCover=new LinearLayout(this);lockCover.setOrientation(LinearLayout.VERTICAL);
+        lockCover.setGravity(Gravity.CENTER);lockCover.setPadding(32,32,32,32);
+        lockCover.setBackgroundColor(Color.parseColor("#F7F5EF"));
+        TextView title=new TextView(this);title.setText("MoodMix is locked");title.setTextColor(Color.parseColor("#29264B"));title.setTextSize(24);title.setGravity(Gravity.CENTER);
+        TextView info=new TextView(this);info.setText("Authenticate with your device to view your memories.");info.setTextColor(Color.parseColor("#55516D"));info.setTextSize(16);info.setGravity(Gravity.CENTER);
+        Button unlock=new Button(this);unlock.setText("Unlock MoodMix");unlock.setOnClickListener(v->authenticate(1));
+        lockCover.addView(title);lockCover.addView(info);lockCover.addView(unlock);
+        root.addView(lockCover,new FrameLayout.LayoutParams(-1,-1));lockCover.setVisibility(View.GONE);
+        if(lockEnabled())showLocked();
         setContentView(root);
         if (Build.VERSION.SDK_INT >= 30) {
             getWindow().setDecorFitsSystemWindows(false);
@@ -70,7 +159,7 @@ public final class MainActivity extends Activity {
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setBlockNetworkLoads(true);
         s.setSupportZoom(false);
-        s.setTextZoom(100);
+        s.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
@@ -90,6 +179,7 @@ public final class MainActivity extends Activity {
                 return localResponse(Uri.parse(url));
             }
         });
+        WidgetData.getPool(getApplicationContext());WidgetData.refresh(getApplicationContext());
         handleWidgetIntent(getIntent());
         web.loadUrl(ORIGIN + "/index.html");
     }
@@ -101,7 +191,7 @@ public final class MainActivity extends Activity {
             String type = null;
             if ("/index.html".equals(path)) type = "text/html";
             if ("/style.css".equals(path)) type = "text/css";
-            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path) || "/privacy.js".equals(path)) type = "application/javascript";
+            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path) || "/privacy.js".equals(path) || "/security.js".equals(path)) type = "application/javascript";
             if (type != null) {
                 try {
                     InputStream stream = getAssets().open(path.substring(1));
@@ -155,6 +245,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int code,Intent data){
         super.onActivityResult(request,code,data);
+        if(request==AUTH_REQUEST){if(authAction!=0)finishAuth(code==RESULT_OK);return;}
         if(request!=PHOTO_REQUEST)return;
         pickingPhoto=false;
         final Uri captured=cameraUri;cameraUri=null;
@@ -250,7 +341,15 @@ public final class MainActivity extends Activity {
             Toast.makeText(this, "No browser available. The full policy is available here offline.", Toast.LENGTH_LONG).show();
         }
     }
+    @Override protected void onPause(){super.onPause();resumed=false;unlockPending=false;if(lockEnabled())showLocked();}
+    @Override protected void onResume(){super.onResume();resumed=true;if(unlockPending){unlockPending=false;showUnlocked();}}
     private final class Bridge {
+        @JavascriptInterface public String secureSeal(String value,String purpose){return SecureStore.seal(value,purpose);}
+        @JavascriptInterface public String secureOpen(String value,String purpose){return SecureStore.open(value,purpose);}
+        @JavascriptInterface public boolean lockEnabled(){return MainActivity.this.lockEnabled();}
+        @JavascriptInterface public void changeLock(boolean enable){runOnUiThread(()->{if(!covered&&enable!=lockEnabled())authenticate(enable?2:3);});}
+        @JavascriptInterface public void eraseAll(){runOnUiThread(()->requestErase());}
+
         @JavascriptInterface public void openPrivacyPolicy(){runOnUiThread(new Runnable(){public void run(){MainActivity.this.openPrivacyPolicy();}});}
         @JavascriptInterface public void syncWidget(String json){WidgetData.sync(getApplicationContext(),json);}
         @JavascriptInterface public void pinWidget(final boolean remedy){runOnUiThread(new Runnable(){public void run(){MainActivity.this.pinWidget(remedy);}});}
@@ -262,9 +361,11 @@ public final class MainActivity extends Activity {
     }
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() {
+        if(covered){finish();return;}
         web.evaluateJavascript("window.nativeBack && window.nativeBack()", new android.webkit.ValueCallback<String>(){public void onReceiveValue(String value){if (!"true".equals(value)) finish();}});
     }
     @Override protected void onDestroy() {
+        authAction=0;if(authCancellation!=null)authCancellation.cancel();
         root.removeView(web); web.removeJavascriptInterface("Android"); web.destroy(); super.onDestroy();
     }
 }

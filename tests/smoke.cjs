@@ -2,7 +2,7 @@ const { chromium }=require('playwright');
 const assert=require('node:assert/strict'),path=require('node:path'),http=require('node:http'),fs=require('node:fs');
 const assets=path.resolve(__dirname,'../app/src/main/assets');
 const server=http.createServer((req,res)=>{
- const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js'].includes(name)){res.writeHead(404).end();return;}
+ const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js','security.js'].includes(name)){res.writeHead(404).end();return;}
  const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
  res.setHeader('Content-Type',types[path.extname(name)]);res.end(fs.readFileSync(path.join(assets,name)));
 });
@@ -10,7 +10,7 @@ const server=http.createServer((req,res)=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:process.env.FULL_ANIMATION?'no-preference':'reduce'});
- await page.addInitScript(()=>{window.widgetSnapshot=[];window.widgetPin=[];window.privacyOpened=0;window.Android={haptic(){},theme(){},openPrivacyPolicy(){window.privacyOpened++},syncWidget(json){window.widgetSnapshot=JSON.parse(json)},pinWidget(value){window.widgetPin.push(value)}}});
+ await page.addInitScript(()=>{window.widgetSnapshot=[];window.widgetPin=[];window.privacyOpened=0;window.testLock=false;window.resetRequested=0;window.Android={secureSeal(plain,purpose){return 'mm2:'+btoa(unescape(encodeURIComponent(JSON.stringify([purpose,plain]))))},secureOpen(value,purpose){try{const [p,plain]=JSON.parse(decodeURIComponent(escape(atob(value.slice(4)))));return p===purpose?plain:null}catch(_){return null}},lockEnabled(){return window.testLock},changeLock(value){window.testLock=value;window.securityChanged()},eraseAll(){window.resetRequested++},haptic(){},theme(){},openPrivacyPolicy(){window.privacyOpened++},syncWidget(json){window.widgetSnapshot=JSON.parse(json)},pinWidget(value){window.widgetPin.push(value)}}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
  page.setDefaultTimeout(10000);
  const shot=async(name)=>{if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,name+'.png')});}};
@@ -23,6 +23,11 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.evaluate(()=>new Set(BUILTIN.map(a=>a.title)).size),500);
  const previousState=await page.evaluate(()=>localStorage.getItem('moodmix.v1'));
  await page.locator('nav [data-page=profile]').click();
+ await page.getByRole('button',{name:'Enable app lock',exact:true}).click();
+ await page.getByRole('button',{name:'Disable app lock',exact:true}).waitFor();
+ await page.getByRole('button',{name:'Disable app lock',exact:true}).click();
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.resetRequested),1);
  await page.getByRole('button',{name:'Privacy Policy →',exact:true}).click();
  await page.getByRole('heading',{name:'Privacy Policy',exact:true}).waitFor();
  assert.match(await page.locator('#screen').innerText(),/There is no account, advertising, analytics/);
@@ -103,8 +108,15 @@ const server=http.createServer((req,res)=>{
  await page.getByRole('button',{name:'Switch',exact:true}).click();
  assert.equal(await page.evaluate(()=>state.theme),'dark');
  await shot('dark-profile');
+ await page.evaluate(async()=>{
+  const key=state.history[0].key;
+  const encrypted=await rawPhoto('get',key);if(!encrypted.secure.startsWith('mm2:'))throw Error('Unencrypted saved photo');
+  const blob=await photoOperation('get',key);await rawPhoto('put',key,blob);
+  localStorage.setItem('moodmix.v1',JSON.stringify(state));
+ });
  await page.reload();
  await page.waitForSelector('h1');
+ assert(await page.evaluate(async()=>localStorage.getItem('moodmix.v1').startsWith('mm2:')&&(await rawPhoto('get',state.history[0].key)).secure.startsWith('mm2:')));
  assert.equal(await page.evaluate(()=>state.custom.length),1);
  assert.equal(await page.evaluate(()=>state.history.length),1);
  assert.equal(await page.evaluate(()=>state.fav.length),1);

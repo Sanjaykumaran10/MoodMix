@@ -2,18 +2,19 @@
 let lastWidgetSnapshot='';
 let deletingCompletion=false;
 function syncWidgets(){
- if(!window.Android?.syncWidget)return;
+ if(!window.Android?.syncWidget||storageBlocked)return;
  try{
-  const ideas=pool('','random').map(a=>({id:a.id,title:a.title,m:a.m,category:cat(a.cat).name}));
+  const ideas=pool('','random').filter(a=>a.id.startsWith('a')).map(a=>({id:a.id,title:a.title,m:a.m,category:cat(a.cat).name}));
   const snapshot=JSON.stringify(ideas);
   if(snapshot!==lastWidgetSnapshot){Android.syncWidget(snapshot);lastWidgetSnapshot=snapshot}
  }catch(e){}
 }
 function openWidgetSetup(){
- openSheet('Put a little life on your home screen','Two offline widgets, styled to match MoodMix.','<div class="widget-preview widget-preview-mix"><span>✳ MOODMIX</span><b>Your next mix</b><strong>Take a walk and notice three small things.</strong><small>Movement · 10 min</small><div><span>↻ Shuffle</span><span>Open →</span></div></div><button class="primary" onclick="pinMoodWidget(false)">Add Daily Mix widget</button><div class="widget-preview widget-preview-remedy"><span>♡ LIFE REMEDY</span><strong>If you’re confused, write down your thoughts.</strong><small>Today’s little reminder</small></div><button class="primary" onclick="pinMoodWidget(true)">Add Life Remedy widget</button><p class="sub spaced">If your launcher doesn’t support the add button, long-press your home screen → Widgets → MoodMix. The widget follows your selected categories and time, location and energy filters. Only activity titles are shown, never private memory photos or notes.</p>')
+ openSheet('Put a little life on your home screen','Two offline widgets, styled to match MoodMix.','<div class="widget-preview widget-preview-mix"><span>✳ MOODMIX</span><b>Your next mix</b><strong>Take a walk and notice three small things.</strong><small>Movement · 10 min</small><div><span>↻ Shuffle</span><span>Open →</span></div></div><button class="primary" onclick="pinMoodWidget(false)">Add Daily Mix widget</button><div class="widget-preview widget-preview-remedy"><span>♡ LIFE REMEDY</span><strong>If you’re confused, write down your thoughts.</strong><small>Today’s little reminder</small></div><button class="primary" onclick="pinMoodWidget(true)">Add Life Remedy widget</button><p class="sub spaced">If your launcher doesn’t support the add button, long-press your home screen → Widgets → MoodMix. The widget follows your selected categories and time, location and energy filters. Only built-in activity titles are shown, never your custom activities, private memory photos or notes.</p>')
 }
 function pinMoodWidget(remedy){syncWidgets();if(window.Android?.pinWidget){try{Android.pinWidget(remedy)}catch(_){toast('Long-press the home screen and choose Widgets.')}}else toast('On Android, long-press the home screen and choose Widgets.')}
 window.openWidgetDestination=function(kind,id){
+ if(storageBlocked)return;if(booting){bootCallbacks.push(()=>window.openWidgetDestination(kind,id));return;}
  if(spinBusy||mysteryBusy||photoBusy||savingMemory||deletingCompletion||page==='capture'){toast('Finish your current activity or memory before opening another.');return;}
  if(kind==='remedy'){go('remedies');return}
  if(kind==='mix'){

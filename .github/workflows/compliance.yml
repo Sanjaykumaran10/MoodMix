@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,22 +42,38 @@ jobs:
         run: bash build.sh --unsigned
       - name: Compile isolated test APK
         run: bash build.sh --test
+      - name: Build matching Phase 1 migration base
+        run: |
+          mkdir -p "$RUNNER_TEMP/moodmix-migration-base"
+          git archive 37f897f5304898e50bddc96a2d5523a29db94623 | tar -x -C "$RUNNER_TEMP/moodmix-migration-base"
+          sed -i 's/com.sanjay.moodmix.test/com.sanjay.moodmix.phase2test/g; s/MoodMix Test/MoodMix Phase 2 Test/g' "$RUNNER_TEMP/moodmix-migration-base/build.sh"
+          OUT_DIR="$PWD/build" bash "$RUNNER_TEMP/moodmix-migration-base/build.sh" --test
+          mv build/MoodMix-1.0.1-test.apk build/MoodMix-1.0.1-migration-base.apk
       - name: Inspect compiled manifests and signing
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-unsigned.apk > build/official-badging.txt
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-test.apk > build/test-badging.txt
-          grep -F "name='com.sanjay.moodmix' versionCode='6' versionName='1.0.1'" build/official-badging.txt
-          grep -F "name='com.sanjay.moodmix.test' versionCode='6' versionName='1.0.1'" build/test-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.2-unsigned.apk > build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.2-test.apk > build/test-badging.txt
+          grep -F "name='com.sanjay.moodmix' versionCode='7' versionName='1.0.2'" build/official-badging.txt
+          grep -F "name='com.sanjay.moodmix.phase2test' versionCode='7' versionName='1.0.2'" build/test-badging.txt
           grep -F "targetSdkVersion:'36'" build/official-badging.txt
           grep -F "targetSdkVersion:'36'" build/test-badging.txt
           ! grep -F "android.permission.INTERNET" build/official-badging.txt
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.1-test.apk
+          grep -F "android.permission.USE_BIOMETRIC" build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-migration-base.apk > build/migration-base-badging.txt
+          grep -F "name='com.sanjay.moodmix.phase2test' versionCode='6' versionName='1.0.1'" build/migration-base-badging.txt
+          for apk in build/MoodMix-1.0.1-migration-base.apk build/MoodMix-1.0.2-test.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest:' > "$apk.cert"
+          done
+          cmp build/MoodMix-1.0.1-migration-base.apk.cert build/MoodMix-1.0.2-test.apk.cert
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.2-test.apk
       - name: Upload isolated Android test build
         uses: actions/upload-artifact@v4
         with:
-          name: MoodMix-1.0.1-isolated-test
+          name: MoodMix-1.0.2-isolated-test
           path: |
-            build/MoodMix-1.0.1-test.apk
+            build/MoodMix-1.0.2-test.apk
+            build/MoodMix-1.0.1-migration-base.apk
+            build/migration-base-badging.txt
             build/official-badging.txt
             build/test-badging.txt
           retention-days: 7
