@@ -111,7 +111,7 @@ public final class MainActivity extends Activity {
             .setNegativeButton("Cancel",null).setPositiveButton("Delete all",new android.content.DialogInterface.OnClickListener(){public void onClick(android.content.DialogInterface dialog,int which){
                 if(covered)return;
                 ActivityManager manager=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
-                if(manager==null||!manager.clearApplicationUserData())Toast.makeText(this,"Unable to clear data. Use Android app storage settings.",Toast.LENGTH_LONG).show();
+                if(manager==null||!manager.clearApplicationUserData())Toast.makeText(MainActivity.this,"Unable to clear data. Use Android app storage settings.",Toast.LENGTH_LONG).show();
             }}).show();
     }
     private FrameLayout root;
