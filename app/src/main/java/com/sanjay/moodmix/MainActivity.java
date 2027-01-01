@@ -48,7 +48,7 @@ public final class MainActivity extends Activity {
     private BackupFiles backupFiles;
     private String queuedBackupEvent=null;
     boolean backupAccessible(){return resumed&&!covered&&!isFinishing();}
-    void backupEvent(String kind,String message){runOnUiThread(()->{if(isFinishing()||isDestroyed())return;queuedBackupEvent="window.receiveBackupEvent && window.receiveBackupEvent("+org.json.JSONObject.quote(kind)+","+org.json.JSONObject.quote(message)+")";flushBackupEvent();});}
+    void backupEvent(final String kind,final String message){runOnUiThread(new Runnable(){public void run(){if(isFinishing()||isDestroyed())return;queuedBackupEvent="window.receiveBackupEvent && window.receiveBackupEvent("+org.json.JSONObject.quote(kind)+","+org.json.JSONObject.quote(message)+")";flushBackupEvent();}});}
     private void flushBackupEvent(){if(ready&&backupAccessible()&&queuedBackupEvent!=null){String event=queuedBackupEvent;queuedBackupEvent=null;web.evaluateJavascript(event,null);}}
     private int authAction=0; // 1 unlock, 2 enable, 3 disable
     private static final int AUTH_REQUEST=1703;
@@ -382,8 +382,8 @@ public final class MainActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public boolean beginBackupWrite(){return backupFiles.begin();}
         @JavascriptInterface public boolean appendBackupChunk(String part){return backupFiles.append(part);}
-        @JavascriptInterface public void chooseBackupDestination(){runOnUiThread(()->backupFiles.choose(true));}
-        @JavascriptInterface public void chooseBackupFile(){runOnUiThread(()->backupFiles.choose(false));}
+        @JavascriptInterface public void chooseBackupDestination(){runOnUiThread(new Runnable(){public void run(){backupFiles.choose(true);}});}
+        @JavascriptInterface public void chooseBackupFile(){runOnUiThread(new Runnable(){public void run(){backupFiles.choose(false);}});}
         @JavascriptInterface public int backupReadLength(){return backupFiles.readLength();}
         @JavascriptInterface public String readBackupChunk(int offset){return backupFiles.readChunk(offset);}
         @JavascriptInterface public void clearBackupTransfer(){backupFiles.clear();}

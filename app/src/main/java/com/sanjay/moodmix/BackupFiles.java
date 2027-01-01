@@ -67,7 +67,7 @@ final class BackupFiles {
             if(!"content".equals(uri.getScheme())){write=null;read=null;host.backupEvent("error","Unsupported file location.");return true;}
             payload=saving?write.toString():null;write=null;read=null;working=true;
         }
-        new Thread(()->{
+        new Thread(new Runnable(){public void run(){
             String event="error",message="Could not "+(saving?"save":"read")+" the backup file.";
             try{
                 if(saving){
@@ -90,15 +90,15 @@ final class BackupFiles {
                         }
                     }
                     if(buffer.size()==0)throw new java.io.IOException("Empty file");
-                    synchronized(this){if(!disposed)read=new String(buffer.toByteArray(),StandardCharsets.US_ASCII);}
+                    synchronized(BackupFiles.this){if(!disposed)read=new String(buffer.toByteArray(),StandardCharsets.US_ASCII);}
                     event="read";message="";
                 }
             }catch(Exception e){
                 if(saving)try{DocumentsContract.deleteDocument(host.getContentResolver(),uri);}catch(Exception ignored){}
             }catch(OutOfMemoryError e){message="Backup too large for this device.";}
-            synchronized(this){working=false;if(disposed)return;}
+            synchronized(BackupFiles.this){working=false;if(disposed)return;}
             host.backupEvent(event,message);
-        },"MoodMix-backup").start();
+        }},"MoodMix-backup").start();
         return true;
     }
 }
