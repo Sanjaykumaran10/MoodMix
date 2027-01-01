@@ -108,11 +108,11 @@ public final class MainActivity extends Activity {
         if(covered)return;
         new AlertDialog.Builder(this).setTitle("Delete all MoodMix data?")
             .setMessage("This permanently removes all MoodMix memories, photos, mood history, favorites, settings and app lock from this installation. Original gallery photos are not deleted. The app will close.")
-            .setNegativeButton("Cancel",null).setPositiveButton("Delete all",(dialog,which)->{
+            .setNegativeButton("Cancel",null).setPositiveButton("Delete all",new android.content.DialogInterface.OnClickListener(){public void onClick(android.content.DialogInterface dialog,int which){
                 if(covered)return;
                 ActivityManager manager=(ActivityManager)getSystemService(ACTIVITY_SERVICE);
                 if(manager==null||!manager.clearApplicationUserData())Toast.makeText(this,"Unable to clear data. Use Android app storage settings.",Toast.LENGTH_LONG).show();
-            }).show();
+            }}).show();
     }
     private FrameLayout root;
     private static final int PHOTO_REQUEST=1702;
@@ -134,7 +134,7 @@ public final class MainActivity extends Activity {
         lockCover.setBackgroundColor(Color.parseColor("#F7F5EF"));
         TextView title=new TextView(this);title.setText("MoodMix is locked");title.setTextColor(Color.parseColor("#29264B"));title.setTextSize(24);title.setGravity(Gravity.CENTER);
         TextView info=new TextView(this);info.setText("Authenticate with your device to view your memories.");info.setTextColor(Color.parseColor("#55516D"));info.setTextSize(16);info.setGravity(Gravity.CENTER);
-        Button unlock=new Button(this);unlock.setText("Unlock MoodMix");unlock.setOnClickListener(v->authenticate(1));
+        Button unlock=new Button(this);unlock.setText("Unlock MoodMix");unlock.setOnClickListener(new View.OnClickListener(){public void onClick(View v){authenticate(1);}});
         lockCover.addView(title);lockCover.addView(info);lockCover.addView(unlock);
         root.addView(lockCover,new FrameLayout.LayoutParams(-1,-1));lockCover.setVisibility(View.GONE);
         if(lockEnabled())showLocked();
@@ -347,8 +347,8 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public String secureSeal(String value,String purpose){return SecureStore.seal(value,purpose);}
         @JavascriptInterface public String secureOpen(String value,String purpose){return SecureStore.open(value,purpose);}
         @JavascriptInterface public boolean lockEnabled(){return MainActivity.this.lockEnabled();}
-        @JavascriptInterface public void changeLock(boolean enable){runOnUiThread(()->{if(!covered&&enable!=lockEnabled())authenticate(enable?2:3);});}
-        @JavascriptInterface public void eraseAll(){runOnUiThread(()->requestErase());}
+        @JavascriptInterface public void changeLock(final boolean enable){runOnUiThread(new Runnable(){public void run(){if(!covered&&enable!=lockEnabled())authenticate(enable?2:3);}});}
+        @JavascriptInterface public void eraseAll(){runOnUiThread(new Runnable(){public void run(){requestErase();}});}
 
         @JavascriptInterface public void openPrivacyPolicy(){runOnUiThread(new Runnable(){public void run(){MainActivity.this.openPrivacyPolicy();}});}
         @JavascriptInterface public void syncWidget(String json){WidgetData.sync(getApplicationContext(),json);}
