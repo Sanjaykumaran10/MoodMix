@@ -1,8 +1,5 @@
 name: MoodMix compliance build
 on:
-  push:
-    branches:
-      - 'compliance/**'
   pull_request:
     branches: [main]
 permissions:
@@ -29,8 +26,16 @@ jobs:
           if env -u MOODMIX_KEYSTORE -u MOODMIX_KEY_ALIAS -u MOODMIX_KEY_PASS bash build.sh --release; then
             echo 'Release must not build without the original signing key'; exit 1
           fi
-      - name: Install Android platform and build-tools 36
-        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      # setup-android v4; pinned to the inspected upstream commit. Hosted runners may not ship sdkmanager.
+      - name: Install Android SDK, platform and build-tools 36
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - name: Confirm Android tools
+        run: |
+          command -v sdkmanager
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
       - name: Compile unsigned official build without secrets
         run: bash build.sh --unsigned
       - name: Compile isolated test APK
