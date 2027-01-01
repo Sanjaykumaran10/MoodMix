@@ -21,7 +21,7 @@ This is a working checklist, not a representation that Google Play has approved 
 
 ## 1. Protect upgrade compatibility and signing
 
-- [ ] Use the approved new production identity, com.sanjay.moodmix.app. Keep the original installation com.sanjay.moodmix intact. It cannot be upgraded or export its local data without the old key.
+- [x] Use the approved new production identity, com.sanjay.moodmix.app. Keep the original installation com.sanjay.moodmix intact. It cannot be upgraded or export its local data without the old key.
 - [x] Create the new permanent app signing key and pin its public certificate in docs/release-certificate.sha256. The owner still needs to download and maintain two independent backups. To preserve upgrades between the new sideloaded and Play distributions, enroll this new app signing key in Play App Signing; confirm Play upload certificate requirements.
 - [ ] Register or select an authorized Play upload key and store it safely. Do not commit keystores, credentials or passphrases.
 - [ ] Sign using the authorized Play upload certificate. The 1.0.5 candidate is already signed with the new permanent app signing certificate and validated; check whether Play accepts this certificate or requires a separate upload key. Do not upload a debug/test-signed AAB.
@@ -72,7 +72,7 @@ Publish the matching revised privacy policy at the verified HTTPS URL and check 
 - [ ] Validate the signed bundle and Play-generated install using internal testing before broader distribution.
 - [ ] If using a personal Play developer account created after 13 November 2023, complete closed testing with at least 12 continuously opted-in testers for 14 days before applying for production access. Confirm the applicable account criteria in Play Console.
 - [ ] Complete pre-launch report, all required declarations, screenshots, policy review and developer verification. Review any warnings before requesting production access.
-- [ ] Do not publish or merge the stable release before user approval and signing compatibility verification.
+- [x] Direct-download stable APK: owner approved side-by-side installation and signed release. Google Play publication remains pending the separate Play-generated APK and signing compatibility verification.
 
 ## Official references
 

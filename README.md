@@ -1,6 +1,6 @@
-# MoodMix 1.0.0
+# MoodMix 1.0.5
 
-An offline-first, Android WebView-based activity discovery app. Version 1.0.0 is the first direct-download release, retaining the feature set and appearance of the 0.4.0 beta. The user interface is bundled locally; there are no online services, trackers, ads, sign-ins or Internet permission.
+An offline-first, Android WebView-based activity discovery app. Version 1.0.5 is the current stable direct-download release, with device authentication, local encryption and portable encrypted backups. The user interface is bundled locally; there are no online services, trackers, ads, sign-ins or Internet permission.
 
 ## Features
 
@@ -18,7 +18,7 @@ An offline-first, Android WebView-based activity discovery app. Version 1.0.0 is
 - The Activity tab contains a Memories timeline with month filters, a monthly recap collage in the app, and past-year On This Day memories when available. Six Life Passport stamps recognize milestones.
 - Photos are resized to a 1200-pixel longest edge, JPEG encoded (metadata stripped), and kept in a separate private IndexedDB store. Deleting a memory removes its photo, reflection, and mood entries while retaining the completed task.
 - Existing Phase 1 history is migrated with stable completion identifiers; older tasks can receive a memory from the completed list.
-- There is no automatic backup or synchronization. Clearing app data or uninstalling removes the memories. The collage is an in-app view, not yet an exported file, and year-in-moments video is not implemented.
+- There is no automatic backup or synchronization. Create an encrypted portable backup before clearing app data or uninstalling version 1.0.5. The collage is an in-app view, not yet an exported file, and year-in-moments video is not implemented.
 - The camera is delegated to your device's camera app using a temporary, restricted content URI; the photo picker is Android's document picker. Temporary captures are removed after processing. Neither requires the app to request broad photo/storage or camera permission.
 
 ## Phase 2B: Android widgets and activity management
@@ -35,13 +35,15 @@ An offline-first, Android WebView-based activity discovery app. Version 1.0.0 is
 - Added 24 Life Remedies to the original 16. Search the Remedies page by feeling or reminder. The home screen and native Life Remedy widget read the same catalog so the daily reminder stays consistent.
 - Edit `app/src/main/assets/activities.txt` or `remedies.json` and run `python3 tools/generate_content.py` before rebuilding if changing content. Append new activities rather than reordering prior rows to keep existing activity IDs stable.
 
-## Install
+## Install — stable 1.0.5
 
-Install the signed [MoodMix 1.0.0 APK](https://portfolio-psi-six-95.vercel.app/downloads/MoodMix-1.0.0.apk) on Android 6/API 23 or newer with an up-to-date Android System WebView. The package targets Android 15 (API 35). Enable installation from the app you use to open the APK when Android requests it. This direct-download release is not a Google Play Store release.
+Download the permanently signed [MoodMix 1.0.5 APK](https://portfolio-psi-six-95.vercel.app/downloads/MoodMix-1.0.5.apk) for Android 6/API 23 or newer with an up-to-date Android System WebView. This release targets Android 16/API 36, version code 10, and uses application ID `com.sanjay.moodmix.app`. It is an official direct-download release, not a Google Play release.
 
-Version 1.0.0 (version code 5) retains the package `com.sanjay.moodmix` and the original signing certificate used across beta versions 0.1.0–0.4.0, allowing in-place upgrades. Do not uninstall the previous app; doing so removes local memories and settings. Device-specific camera, gallery and launcher-widget behavior still requires physical-device verification. Future upgrades must use the same package and signing certificate. Keep the original private signing key securely backed up. Independently built APKs using a different key cannot update the official APK in place.
+**Existing users:** the [legacy MoodMix 1.0.0 APK](https://portfolio-psi-six-95.vercel.app/downloads/MoodMix-1.0.0.apk) uses the separate package `com.sanjay.moodmix`. The old signing key is unavailable, and 1.0.5 installs alongside it. Do not uninstall or clear the old app if you need its records. Existing legacy records cannot be automatically transferred without a compatible export. All future official in-place updates to 1.0.5 must preserve its new package and permanent certificate.
 
-## 1.0.1 compliance preparation
+APK SHA-256: `6315df82a36fd61d781348dd59a52339b224dc8fb902a47468629fb967fb0607`
+
+## 1.0.1 compliance preparation (historical)
 
 The Phase 1 source update targets Android 16/API 36 (minimum API 23 is unchanged), uses version code 6, and preserves the official package and WebView/IndexedDB storage origin. The full privacy policy is available under You → About MoodMix → Privacy Policy, with an optional user-initiated browser link to [the public policy](https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html). The app stays offline and keeps the existing data model. Life Remedies includes a visible general-wellness disclaimer. App-level encryption and AAB packaging are planned separately; this is not a claim of Play Store approval.
 
@@ -52,12 +54,12 @@ The Android project contains its manifest, Java Android wrapper, original icon, 
 1. Install JDK 17 or newer, Python 3, the Android SDK platform 36 and build-tools 36.0.0 (Android Studio SDK Manager or sdkmanager).
 2. Set ANDROID_HOME to the SDK directory.
 3. For an unsigned compilation check, run `./build.sh --unsigned`.
-4. For an isolated installable test, run `./build.sh --test`. This produces a separate `com.sanjay.moodmix.test` application named MoodMix Test, using a test-only key. It can coexist with your official MoodMix installation and cannot access its existing memories. Do not uninstall the official app to test.
-5. For an official in-place upgrade, set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS securely in your local environment (optional MOODMIX_STORE_PASS if different), then run `./build.sh --release` (the default). The build refuses to create a replacement release key and refuses to deliver an APK if its SHA-256 signing certificate does not match the existing 1.0.0 APK.
+4. For an isolated installable test, run `./build.sh --test`. This produces a separate `com.sanjay.moodmix.backuptest` application named MoodMix Backup Test, using a test-only key. It can coexist with your official MoodMix installation and cannot access its existing memories. Do not uninstall the official app to test.
+5. For an official release of the new package, set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS securely in your local environment (optional MOODMIX_STORE_PASS if different), then run `./build.sh --release` (the default). The build refuses to create a replacement release key and refuses to deliver an APK if its SHA-256 signing certificate does not match the permanent public pin in docs/release-certificate.sha256.
 
-The release APK is produced at build/MoodMix-1.0.4.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
+The release APK is produced at build/MoodMix-1.0.5.apk only on successful verification. Keep the new permanent private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key, never the production key.
 
-The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The existing 1.0.0 APK remains the last distributed stable release until 1.0.1 has been device-tested and signed with the original certificate.
+The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable.
 
 The canonical privacy policy is docs/privacy-policy.json. Run `python3 tools/generate_privacy.py` after editing it; the generated offline privacy.js and public docs/privacy.html must match (`python3 tools/generate_privacy.py --check`). Do not change the public route without also updating the fixed Android browser URI.
 
@@ -72,7 +74,7 @@ Set FULL_ANIMATION=1 to exercise the full 3.4-second rotation; otherwise the tes
 
 No INTERNET permission; the native WebView only serves a fixed allowlist of packaged assets under a private virtual HTTPS origin. Its JavaScript bridge implements theme, haptic feedback, and user-initiated camera/gallery selection. Network calls and arbitrary navigation are blocked. No app account credentials are needed; the optional Android device lock requires a secure device screen lock. Do not operate the app while driving.
 
-Version 1.0.0 does not include cloud synchronization, background reminders, advanced analytics, friend challenges, app-store distribution or monetization.
+Version 1.0.5 does not include cloud synchronization, background reminders, advanced analytics, friend challenges, app-store distribution or monetization.
 
 ## 1.0.2 privacy and security test
 
@@ -94,8 +96,8 @@ Use `./build.sh --bundle` with BUNDLETOOL_JAR and BUNDLE_AAPT2 set to official t
 
 ## 1.0.5 — separate production identity and portable backup
 
-The original signing key is unavailable. The new permanent production application ID is **com.sanjay.moodmix.app**; the original app remains installed as com.sanjay.moodmix and retains its data. There is no automatic migration from old versions without an export. The separate backup test package com.sanjay.moodmix.backuptest can create password-protected portable backups for import into this new production app. See docs/backup-migration.md. The CI unsigned APK/AAB contain the new production identity. Do not install or publish until the new permanent signing key, certificate fingerprint, and real-device side-by-side restore have been verified. The release guard requires the public-only SHA-256 pin in docs/release-certificate.sha256, never a private key in the repository.
+The original signing key is unavailable. The new permanent production application ID is **com.sanjay.moodmix.app**; the original app remains installed as com.sanjay.moodmix and retains its data. There is no automatic migration from old versions without an export. The separate backup test package com.sanjay.moodmix.backuptest can create password-protected portable backups for import into this new production app. See docs/backup-migration.md. The CI unsigned APK/AAB contain the new production identity. The owner confirmed that the signed production APK works alongside the original app and approved it for distribution. The release guard requires the public-only SHA-256 pin in docs/release-certificate.sha256, never a private key in the repository.
 
 ### Permanent signing identity for the new package
 
-The owner-authorized new production certificate is recorded in `docs/release-certificate.sha256`. The release key is a password-protected RSA 3072-bit PKCS12 keystore stored privately outside source control. The first signed APK and AAB for com.sanjay.moodmix.app were verified with this exact certificate and unchanged app payloads. They are not yet published and the owner must install and verify the signed APK on a device before final release. The legacy app and its download remain unchanged.
+The owner-authorized new production certificate is recorded in `docs/release-certificate.sha256`. The release key is a password-protected RSA 3072-bit PKCS12 keystore stored privately outside source control. The first signed APK and AAB for com.sanjay.moodmix.app were verified with this exact certificate and unchanged app payloads. The owner tested and approved the permanently signed APK, which is now published through the portfolio. The signed AAB remains for future Play Console preparation. The legacy app and its download remain unchanged.
