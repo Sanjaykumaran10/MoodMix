@@ -4,10 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 MODE="${1:---release}"
-if [[ $# -gt 1 || ! "$MODE" =~ ^--(release|unsigned|test)$ ]]; then
-  echo "Usage: $0 [--release|--unsigned|--test]" >&2; exit 2
+if [[ $# -gt 1 || ! "$MODE" =~ ^--(release|unsigned|test|bundle)$ ]]; then
+  echo "Usage: $0 [--release|--unsigned|--test|--bundle]" >&2; exit 2
 fi
-VERSION=1.0.3
+VERSION=1.0.4
 EXPECTED_CERT=9a765a671e601c8a25598fedfbac136e134191ce85b39b4eea8ee8c1847efadb
 
 if [[ "$MODE" == --release ]]; then
@@ -39,9 +39,9 @@ MANIFEST=app/src/main/AndroidManifest.xml
 if [[ "$MODE" == --test ]]; then
   # Test installs cannot overwrite or access the user's official MoodMix app.
   MANIFEST="$WORK/AndroidManifest.xml"
-  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.locktest"/' \
-      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.locktest.capture"/' \
-      -e 's/android:label="MoodMix"/android:label="MoodMix Lock Test"/' \
+  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.credentialtest"/' \
+      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.credentialtest.capture"/' \
+      -e 's/android:label="MoodMix"/android:label="MoodMix Credential Test"/' \
       app/src/main/AndroidManifest.xml > "$MANIFEST"
   KEYSTORE="${MOODMIX_TEST_KEYSTORE:-$HOME/.android/moodmix-isolated-test.jks}"
   [[ ! -e "${MOODMIX_KEYSTORE:-/nonexistent}" || ! "$KEYSTORE" -ef "${MOODMIX_KEYSTORE:-/nonexistent}" ]] || {
@@ -58,8 +58,17 @@ if [[ "$MODE" == --test ]]; then
   fi
 fi
 
-"$BT/aapt2" compile --dir app/src/main/res -o "$WORK/resources.zip"
-"$BT/aapt2" link -o "$WORK/resources.apk" -I "$JAR" --manifest "$MANIFEST" \
+AAPT2="$BT/aapt2"
+PROTO=()
+if [[ "$MODE" == --bundle ]]; then
+  : "${BUNDLETOOL_JAR:?Set BUNDLETOOL_JAR to the official bundletool JAR}"
+  : "${BUNDLE_AAPT2:?Set BUNDLE_AAPT2 to the Google Maven AAPT2 executable}"
+  [[ -r "$BUNDLETOOL_JAR" && -x "$BUNDLE_AAPT2" ]] || { echo "Bundle tooling missing." >&2; exit 1; }
+  AAPT2="$BUNDLE_AAPT2"
+  PROTO=(--proto-format)
+fi
+"$AAPT2" compile --dir app/src/main/res -o "$WORK/resources.zip"
+"$AAPT2" link "${PROTO[@]}" -o "$WORK/resources.apk" -I "$JAR" --manifest "$MANIFEST" \
   --custom-package com.sanjay.moodmix --java "$WORK/generated" -A app/src/main/assets "$WORK/resources.zip"
 mapfile -d '' SOURCES < <(find app/src/main/java "$WORK/generated" -name '*.java' -print0)
 if [[ -n "${ECJ_JAR:-}" ]]; then
@@ -69,6 +78,14 @@ else
 fi
 mapfile -d '' CLASSES < <(find "$WORK/classes" -name '*.class' -print0)
 "$BT/d8" --lib "$JAR" --min-api 23 --output "$WORK/dex" "${CLASSES[@]}"
+if [[ "$MODE" == --bundle ]]; then
+  python3 tools/pack_bundle_module.py "$WORK/resources.apk" "$WORK/dex" "$WORK/base.zip"
+  java -jar "$BUNDLETOOL_JAR" build-bundle --modules="$WORK/base.zip" --output="$WORK/app.aab"
+  java -jar "$BUNDLETOOL_JAR" validate --bundle="$WORK/app.aab"
+  mv -f "$WORK/app.aab" "$OUT/MoodMix-$VERSION-Play-unsigned.aab"
+  echo "Verified unsigned App Bundle. Sign with your authorized Play upload key before submission."
+  exit 0
+fi
 cp "$WORK/resources.apk" "$WORK/unsigned.apk"
 (cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" ./*.dex)
 "$BT/zipalign" -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"

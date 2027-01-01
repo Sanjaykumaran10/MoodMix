@@ -55,7 +55,7 @@ The Android project contains its manifest, Java Android wrapper, original icon, 
 4. For an isolated installable test, run `./build.sh --test`. This produces a separate `com.sanjay.moodmix.test` application named MoodMix Test, using a test-only key. It can coexist with your official MoodMix installation and cannot access its existing memories. Do not uninstall the official app to test.
 5. For an official in-place upgrade, set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS securely in your local environment (optional MOODMIX_STORE_PASS if different), then run `./build.sh --release` (the default). The build refuses to create a replacement release key and refuses to deliver an APK if its SHA-256 signing certificate does not match the existing 1.0.0 APK.
 
-The release APK is produced at build/MoodMix-1.0.3.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
+The release APK is produced at build/MoodMix-1.0.4.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
 
 The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The existing 1.0.0 APK remains the last distributed stable release until 1.0.1 has been device-tested and signed with the original certificate.
 
@@ -70,7 +70,7 @@ Set FULL_ANIMATION=1 to exercise the full 3.4-second rotation; otherwise the tes
 
 ## Data safety
 
-No INTERNET permission; the native WebView only serves a fixed allowlist of packaged assets under a private virtual HTTPS origin. Its JavaScript bridge implements theme, haptic feedback, and user-initiated camera/gallery selection. Network calls and arbitrary navigation are blocked. No credentials are needed. Do not operate the app while driving.
+No INTERNET permission; the native WebView only serves a fixed allowlist of packaged assets under a private virtual HTTPS origin. Its JavaScript bridge implements theme, haptic feedback, and user-initiated camera/gallery selection. Network calls and arbitrary navigation are blocked. No app account credentials are needed; the optional Android device lock requires a secure device screen lock. Do not operate the app while driving.
 
 Version 1.0.0 does not include cloud synchronization, background reminders, advanced analytics, friend challenges, app-store distribution or monetization.
 
@@ -84,3 +84,9 @@ Version 1.0.0 does not include cloud synchronization, background reminders, adva
 ## 1.0.3 lock-screen polish
 
 The native lock cover uses a responsive, scrollable MoodMix-branded layout with its own system-bar colors and a prominent unlock action. Authentication, screenshot protection, encryption, and deletion semantics are unchanged. The lock test builds use a new isolated package (`com.sanjay.moodmix.locktest`) so the CI test signer cannot conflict with an existing test installation.
+
+## 1.0.4 — credential choice and Play preparation
+
+The lock cover always provides a phone PIN, pattern or password option; Android 11+ devices with a currently usable strong biometric also show a separate biometrics option. Lock enable/disable requires device credentials. No app-specific PIN or biometric data is stored. This revision uses a new isolated test package, `com.sanjay.moodmix.credentialtest`.
+
+Use `./build.sh --bundle` with BUNDLETOOL_JAR and BUNDLE_AAPT2 set to official tools (see CI for pinned versions). This emits a validated **unsigned** App Bundle using the existing production package. No release or upload signing key is generated. See docs/play-console-preparation.md before signing, enrolling in Play App Signing, or uploading.

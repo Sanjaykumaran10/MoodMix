@@ -49,11 +49,19 @@ public final class MainActivity extends Activity {
     private CancellationSignal authCancellation;
     private boolean lockEnabled(){return getSharedPreferences("moodmix_security",MODE_PRIVATE).getBoolean("lock",false);}
     private boolean deviceSecure(){KeyguardManager manager=(KeyguardManager)getSystemService(KEYGUARD_SERVICE);return manager!=null&&manager.isDeviceSecure();}
+    private boolean strongBiometricsAvailable(){
+        if(Build.VERSION.SDK_INT<30)return false;
+        try{
+            BiometricManager manager=(BiometricManager)getSystemService(BIOMETRIC_SERVICE);
+            return manager!=null&&manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG)==BiometricManager.BIOMETRIC_SUCCESS;
+        }catch(Exception e){return false;}
+    }
     private void showLocked(){
         if(!lockEnabled())return;
         covered=true;
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         web.setVisibility(View.INVISIBLE);
+        lockCover.setBiometricAvailable(strongBiometricsAvailable());
         lockCover.setVisibility(View.VISIBLE);
         lockCover.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
@@ -78,23 +86,43 @@ public final class MainActivity extends Activity {
             if(resumed)showUnlocked();else unlockPending=true;
         }else if(lockEnabled())showLocked();
     }
-    private void authenticate(int action){
+    private void authenticate(final int action,final boolean biometric){
         if(authAction!=0)return;
         if(!deviceSecure()){
             Toast.makeText(this,"Set a secure screen lock in Android Settings first. If you removed it while locked, reset MoodMix from Android app settings to regain access.",Toast.LENGTH_LONG).show();return;
         }
+        if(biometric&&!strongBiometricsAvailable()){
+            if(covered)lockCover.setBiometricAvailable(false);
+            Toast.makeText(this,"Biometrics unavailable. Use your device PIN, pattern or password.",Toast.LENGTH_LONG).show();return;
+        }
         authAction=action;
         try{
             if(Build.VERSION.SDK_INT>=30){
-                authCancellation=new CancellationSignal();
-                BiometricPrompt prompt=new BiometricPrompt.Builder(this)
-                    .setTitle(action==1?"Unlock MoodMix":action==2?"Enable MoodMix lock":"Disable MoodMix lock")
-                    .setSubtitle("Use your device authentication")
-                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG|BiometricManager.Authenticators.DEVICE_CREDENTIAL)
-                    .build();
-                prompt.authenticate(authCancellation,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
-                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){if(authAction==action)finishAuth(true);}
-                    @Override public void onAuthenticationError(int code,CharSequence message){if(authAction==action)finishAuth(false);}
+                final CancellationSignal session=new CancellationSignal();
+                authCancellation=session;
+                BiometricPrompt.Builder builder=new BiometricPrompt.Builder(this)
+                    .setTitle(action==1?"Unlock MoodMix":action==2?"Enable MoodMix lock":"Disable MoodMix lock");
+                if(biometric){
+                    builder.setSubtitle("Confirm with your device biometrics")
+                        .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+                        .setNegativeButton("Cancel",getMainExecutor(),
+                            new android.content.DialogInterface.OnClickListener(){
+                                public void onClick(android.content.DialogInterface dialog,int which){
+                                    if(authCancellation!=session||authAction!=action)return;
+                                    finishAuth(false);
+                                }
+                            });
+                }else{
+                    builder.setSubtitle("Confirm your device PIN, pattern or password")
+                        .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                }
+                builder.build().authenticate(session,getMainExecutor(),new BiometricPrompt.AuthenticationCallback(){
+                    @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result){
+                        if(authCancellation==session&&authAction==action)finishAuth(true);
+                    }
+                    @Override public void onAuthenticationError(int code,CharSequence message){
+                        if(authCancellation==session&&authAction==action)finishAuth(false);
+                    }
                 });
             }else{
                 KeyguardManager manager=(KeyguardManager)getSystemService(KEYGUARD_SERVICE);
@@ -129,7 +157,9 @@ public final class MainActivity extends Activity {
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(-1,-1));
         lockCover=new LockScreenView(this,new View.OnClickListener(){
-            @Override public void onClick(View view){authenticate(1);}
+            @Override public void onClick(View view){authenticate(1,true);}
+        },new View.OnClickListener(){
+            @Override public void onClick(View view){authenticate(1,false);}
         });
         root.addView(lockCover,new FrameLayout.LayoutParams(-1,-1));lockCover.setVisibility(View.GONE);
         if(lockEnabled())showLocked();
@@ -243,7 +273,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int code,Intent data){
         super.onActivityResult(request,code,data);
-        if(request==AUTH_REQUEST){if(authAction!=0)finishAuth(code==RESULT_OK);return;}
+        if(request==AUTH_REQUEST){if(authAction!=0&&authCancellation==null)finishAuth(code==RESULT_OK);return;}
         if(request!=PHOTO_REQUEST)return;
         pickingPhoto=false;
         final Uri captured=cameraUri;cameraUri=null;
@@ -340,12 +370,12 @@ public final class MainActivity extends Activity {
         }
     }
     @Override protected void onPause(){super.onPause();resumed=false;unlockPending=false;if(lockEnabled())showLocked();}
-    @Override protected void onResume(){super.onResume();resumed=true;if(unlockPending){unlockPending=false;showUnlocked();}}
+    @Override protected void onResume(){super.onResume();resumed=true;if(unlockPending){unlockPending=false;showUnlocked();}else if(covered)lockCover.setBiometricAvailable(strongBiometricsAvailable());}
     private final class Bridge {
         @JavascriptInterface public String secureSeal(String value,String purpose){return SecureStore.seal(value,purpose);}
         @JavascriptInterface public String secureOpen(String value,String purpose){return SecureStore.open(value,purpose);}
         @JavascriptInterface public boolean lockEnabled(){return MainActivity.this.lockEnabled();}
-        @JavascriptInterface public void changeLock(final boolean enable){runOnUiThread(new Runnable(){public void run(){if(!covered&&enable!=lockEnabled())authenticate(enable?2:3);}});}
+        @JavascriptInterface public void changeLock(final boolean enable){runOnUiThread(new Runnable(){public void run(){if(!covered&&enable!=lockEnabled())authenticate(enable?2:3,false);}});}
         @JavascriptInterface public void eraseAll(){runOnUiThread(new Runnable(){public void run(){requestErase();}});}
 
         @JavascriptInterface public void openPrivacyPolicy(){runOnUiThread(new Runnable(){public void run(){MainActivity.this.openPrivacyPolicy();}});}

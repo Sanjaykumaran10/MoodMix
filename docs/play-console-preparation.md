@@ -1,0 +1,85 @@
+# MoodMix — Play Console preparation (draft)
+Version 1.0.4 • version code 9 • 1 January 2027
+
+This is a working checklist, not a representation that Google Play has approved MoodMix. Verify the final answers against the exact signed bundle, actual distribution practices, and the live Play Console forms before submitting.
+
+## Release facts
+
+| Item | Value |
+|---|---|
+| Production application ID | `com.sanjay.moodmix` |
+| Version | 1.0.4 (9) |
+| Minimum / target Android API | 23 / 36 |
+| Distribution artifact | Validated unsigned App Bundle, pending authorized upload signing |
+| Ads / subscriptions / purchases | None in this build |
+| Accounts | None; optional device authentication is local |
+| Network | No INTERNET permission; local assets only. The privacy-policy link launches the system browser at the user's request. |
+| Data storage | Private WebView storage plus Android Keystore authenticated encryption; optional app lock and confirmed local reset |
+| Photo access | User-selected photos or camera captures through Android intents; no broad photo/storage access |
+| Store category | Lifestyle (proposed; review the available categories) |
+| Public privacy URL | https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html — update and verify the published text before submission |
+
+## 1. Protect upgrade compatibility and signing
+
+- [ ] Recover the original MoodMix 1.0.0 production signing key and verify its public certificate fingerprint against build.sh.
+- [ ] Preserve this key across distribution channels. When setting up Play App Signing, use the existing app signing key if continuing upgrades for existing sideloaded installations. A newly generated unrelated signing key cannot ordinarily update those installations.
+- [ ] Register or select an authorized Play upload key and store it safely. Do not commit keystores, credentials or passphrases.
+- [ ] Sign the validated unsigned .aab privately using the registered upload signing key. Do not upload a debug/test-signed AAB, and do not assume the upload certificate is the distribution certificate.
+- [ ] Verify production package/version, signing certificate compatibility and the Play-generated APK on an upgrade test device. Never uninstall the original installation merely to resolve a signing mismatch.
+
+## 2. Store listing draft
+
+**App name:** MoodMix
+
+**Short description:** Discover activities, reflect on your mood and save private memories offline.
+
+**Full description:**
+
+Find something meaningful to do with MoodMix. Explore activity ideas matched to your mood, available time and energy, then build a personal collection of the moments that matter.
+
+- Discover activity suggestions and a mix of categories.
+- Record completed activities, notes, selected photos and mood reflections.
+- Filter, save and personalize your activity choices.
+- View memory recaps and use home screen widgets for built-in activities.
+- Keep records on your device, with local encryption and optional Android device-authentication lock.
+
+No account, ads or in-app purchases are required. Core features work offline. MoodMix provides general lifestyle and wellness ideas, not medical advice, diagnosis, treatment or crisis assistance.
+
+**Assets still to prepare:** 512×512 Play icon, 1024×500 feature graphic, and actual phone screenshots of the home, activities, memories and settings screens, including any device disclosures required in Play Console. Use only screenshots with fictional test data. The lock screen intentionally prevents screenshots when app lock is enabled; a truthful demonstration capture must be prepared without weakening production screenshot protection.
+
+## 3. Data safety and App content guidance
+
+The app uses mood reflections, user notes, optional photos and activity preferences locally. Google Play's data safety definition of collection concerns transmission off device, not merely local processing. The inspected release source has no network permission, outside analytics libraries, server sync, or ad SDK. Proposed answers, to review against the signed bundle:
+
+| Form area | Proposed response or developer action |
+|---|---|
+| Collection | No user data transmitted off device by MoodMix, based on current source; confirm all SDKs and release channels. |
+| Sharing | No app-driven sharing with a third party; user-selected camera/gallery intents and separately opened browser site remain subject to the system providers' own practices. |
+| Account | No MoodMix accounts, so no account-deletion link is applicable; local deletion is available in settings. |
+| Optional local data | User-created notes, photos, mood reflections and completion history; describe these in privacy policy even if not collected in the Play form. |
+| Encryption | Local AES-256-GCM using Android Keystore. Do not misrepresent this as network encryption or claim protection against a compromised device. |
+| Ads | No ads. |
+| App access | Reviewers can access all core features without an account; app lock is optional and disabled by default. |
+| Health apps | Complete the required health-apps declaration. Review whether the mood-reflection and general-wellness features fit mental/behavioral health or another applicable category in the live form. Do not assert that no health features exist without checking. |
+| Content rating and target audience | Complete the IARC rating and age-group questionnaires honestly; do not choose age groups or Families eligibility without confirming the intended audience and content. |
+
+Publish the matching revised privacy policy at the verified HTTPS URL and check its public availability. Do not submit the draft form as final until the public policy and signed app match.
+
+## 4. Testing and launch gate
+
+- [ ] Install the isolated APK; exercise unlock via credential and (when enrolled) biometric, cancel and background/foreground behavior; validate photo and note migration, deletion, widgets and offline use on a device. Use synthetic test records.
+- [ ] Confirm an Android 23–29 credential-only path and Android 30+ credential and biometric paths on representative devices. Browser regressions alone do not test the native prompt.
+- [ ] Validate the signed bundle and Play-generated install using internal testing before broader distribution.
+- [ ] If using a personal Play developer account created after 13 November 2023, complete closed testing with at least 12 continuously opted-in testers for 14 days before applying for production access. Confirm the applicable account criteria in Play Console.
+- [ ] Complete pre-launch report, all required declarations, screenshots, policy review and developer verification. Review any warnings before requesting production access.
+- [ ] Do not publish or merge the stable release before user approval and signing compatibility verification.
+
+## Official references
+
+- Target API: https://support.google.com/googleplay/android-developer/answer/11926878
+- Bundle tooling: https://developer.android.com/tools/bundletool
+- Command-line bundling: https://developer.android.com/build/building-cmdline
+- App signing: https://developer.android.com/studio/publish/app-signing
+- Data safety: https://support.google.com/googleplay/android-developer/answer/10787469
+- Health declaration: https://support.google.com/googleplay/android-developer/answer/14738291
+- New personal account testing: https://support.google.com/googleplay/android-developer/answer/14151465

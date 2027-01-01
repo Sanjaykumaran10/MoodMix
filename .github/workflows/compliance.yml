@@ -46,33 +46,57 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/moodmix-migration-base"
           git archive 37f897f5304898e50bddc96a2d5523a29db94623 | tar -x -C "$RUNNER_TEMP/moodmix-migration-base"
-          sed -i 's/com.sanjay.moodmix.test/com.sanjay.moodmix.locktest/g; s/MoodMix Test/MoodMix Lock Test/g' "$RUNNER_TEMP/moodmix-migration-base/build.sh"
+          sed -i 's/com.sanjay.moodmix.test/com.sanjay.moodmix.credentialtest/g; s/MoodMix Test/MoodMix Credential Test/g' "$RUNNER_TEMP/moodmix-migration-base/build.sh"
           OUT_DIR="$PWD/build" bash "$RUNNER_TEMP/moodmix-migration-base/build.sh" --test
-          mv build/MoodMix-1.0.1-test.apk build/MoodMix-1.0.1-lock-migration-base.apk
+          mv build/MoodMix-1.0.1-test.apk build/MoodMix-1.0.1-credential-migration-base.apk
       - name: Inspect compiled manifests and signing
         run: |
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.3-unsigned.apk > build/official-badging.txt
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.3-test.apk > build/test-badging.txt
-          grep -F "name='com.sanjay.moodmix' versionCode='8' versionName='1.0.3'" build/official-badging.txt
-          grep -F "name='com.sanjay.moodmix.locktest' versionCode='8' versionName='1.0.3'" build/test-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.4-unsigned.apk > build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.4-test.apk > build/test-badging.txt
+          grep -F "name='com.sanjay.moodmix' versionCode='9' versionName='1.0.4'" build/official-badging.txt
+          grep -F "name='com.sanjay.moodmix.credentialtest' versionCode='9' versionName='1.0.4'" build/test-badging.txt
           grep -F "targetSdkVersion:'36'" build/official-badging.txt
           grep -F "targetSdkVersion:'36'" build/test-badging.txt
           ! grep -F "android.permission.INTERNET" build/official-badging.txt
           grep -F "android.permission.USE_BIOMETRIC" build/official-badging.txt
-          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-lock-migration-base.apk > build/migration-base-badging.txt
-          grep -F "name='com.sanjay.moodmix.locktest' versionCode='6' versionName='1.0.1'" build/migration-base-badging.txt
-          for apk in build/MoodMix-1.0.1-lock-migration-base.apk build/MoodMix-1.0.3-test.apk; do
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-credential-migration-base.apk > build/migration-base-badging.txt
+          grep -F "name='com.sanjay.moodmix.credentialtest' versionCode='6' versionName='1.0.1'" build/migration-base-badging.txt
+          for apk in build/MoodMix-1.0.1-credential-migration-base.apk build/MoodMix-1.0.4-test.apk; do
             "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest:' > "$apk.cert"
           done
-          cmp build/MoodMix-1.0.1-lock-migration-base.apk.cert build/MoodMix-1.0.3-test.apk.cert
-          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.3-test.apk
+          cmp build/MoodMix-1.0.1-credential-migration-base.apk.cert build/MoodMix-1.0.4-test.apk.cert
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.4-test.apk
+      - name: Install pinned Android App Bundle tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/moodmix-bundletools"
+          curl --fail --location --retry 3 'https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar' -o "$RUNNER_TEMP/moodmix-bundletools/bundletool.jar"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/moodmix-bundletools/bundletool.jar" | sha256sum -c
+          curl --fail --location --retry 3 'https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/8.13.2-14304508/aapt2-8.13.2-14304508-linux.jar' -o "$RUNNER_TEMP/moodmix-bundletools/aapt2.jar"
+          unzip -p "$RUNNER_TEMP/moodmix-bundletools/aapt2.jar" aapt2 > "$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          chmod +x "$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          "$RUNNER_TEMP/moodmix-bundletools/aapt2" version
+      - name: Build and validate unsigned Play App Bundle
+        run: |
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/moodmix-bundletools/bundletool.jar"
+          export BUNDLE_AAPT2="$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          bash build.sh --bundle
+          java -jar "$BUNDLETOOL_JAR" dump manifest --bundle=build/MoodMix-1.0.4-Play-unsigned.aab --module=base > build/bundle-manifest.xml
+          python3 -c 'import xml.etree.ElementTree as ET; root=ET.parse("build/bundle-manifest.xml").getroot(); ns="{http://schemas.android.com/apk/res/android}"; assert root.attrib["package"]=="com.sanjay.moodmix"; assert root.attrib[ns+"versionCode"]=="9"; assert root.attrib[ns+"versionName"]=="1.0.4"; assert root.find("uses-sdk").attrib[ns+"targetSdkVersion"]=="36"; assert not any(x.attrib.get(ns+"name")=="android.permission.INTERNET" for x in root.findall("uses-permission"))'
+          java -jar "$BUNDLETOOL_JAR" build-apks --bundle=build/MoodMix-1.0.4-Play-unsigned.aab --output="$RUNNER_TEMP/moodmix-verify.apks" --mode=universal --aapt2="$BUNDLE_AAPT2" --ks="$HOME/.android/moodmix-isolated-test.jks" --ks-pass=pass:androidtest --ks-key-alias=moodmixtest --key-pass=pass:androidtest
+          unzip -p "$RUNNER_TEMP/moodmix-verify.apks" universal.apk > "$RUNNER_TEMP/moodmix-verify.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$RUNNER_TEMP/moodmix-verify.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$RUNNER_TEMP/moodmix-verify.apk" > build/bundle-generated-badging.txt
+          grep -F "name='com.sanjay.moodmix' versionCode='9' versionName='1.0.4'" build/bundle-generated-badging.txt
       - name: Upload isolated Android test build
         uses: actions/upload-artifact@v4
         with:
-          name: MoodMix-1.0.3-isolated-test
+          name: MoodMix-1.0.4-isolated-test
           path: |
-            build/MoodMix-1.0.3-test.apk
-            build/MoodMix-1.0.1-lock-migration-base.apk
+            build/MoodMix-1.0.4-test.apk
+            build/MoodMix-1.0.4-Play-unsigned.aab
+            build/bundle-manifest.xml
+            build/bundle-generated-badging.txt
+            build/MoodMix-1.0.1-credential-migration-base.apk
             build/migration-base-badging.txt
             build/official-badging.txt
             build/test-badging.txt

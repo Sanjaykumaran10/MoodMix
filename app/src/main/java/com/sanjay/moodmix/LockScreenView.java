@@ -26,8 +26,10 @@ final class LockScreenView extends ScrollView {
     private static final int MUTED=Color.rgb(210,205,233);
     private static final int LIME=Color.rgb(222,246,166);
     private final float density;
+    private final Button biometricButton,credentialButton;
+    private final TextView method;
 
-    LockScreenView(Context context, View.OnClickListener unlockAction) {
+    LockScreenView(Context context, View.OnClickListener biometricAction, View.OnClickListener credentialAction) {
         super(context);
         density=context.getResources().getDisplayMetrics().density;
         setFillViewport(true);
@@ -67,7 +69,7 @@ final class LockScreenView extends ScrollView {
 
         View emblem=new LockEmblem(context);
         emblem.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
-        addRow(column,emblem,dp(146),dp(146),36);
+        addRow(column,emblem,dp(132),dp(132),28);
 
         TextView title=text("Your moments,\njust for you.",34,WHITE,true);
         title.setLetterSpacing(-0.035f);
@@ -86,29 +88,41 @@ final class LockScreenView extends ScrollView {
         GradientDrawable cardBackground=rounded(Color.rgb(63,56,100),24);
         cardBackground.setStroke(dp(1),Color.rgb(88,80,128));
         card.setBackground(cardBackground);
-        addRow(column,card,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,30);
+        addRow(column,card,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,24);
 
-        Button unlock=new Button(context);
-        unlock.setText("Unlock MoodMix");
-        unlock.setAllCaps(false);
-        unlock.setTextColor(Color.rgb(34,31,53));
-        unlock.setTextSize(17);
-        unlock.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
-        unlock.setGravity(Gravity.CENTER);
-        unlock.setPadding(dp(18),dp(15),dp(18),dp(15));
-        unlock.setMinHeight(dp(60));
-        unlock.setMinimumHeight(dp(60));
-        unlock.setStateListAnimator(null);
-        unlock.setBackgroundTintList(null);
-        unlock.setBackground(new RippleDrawable(ColorStateList.valueOf(0x33221f35),rounded(LIME,18),null));
-        unlock.setOnClickListener(unlockAction);
-        addRow(card,unlock,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,0);
-
-        TextView method=text(Build.VERSION.SDK_INT>=30
-                ?"Use your device biometrics or screen lock."
-                :"Use your device screen lock.",13,MUTED,false);
+        biometricButton=actionButton(context,"Unlock with biometrics",biometricAction);
+        addRow(card,biometricButton,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,0);
+        credentialButton=actionButton(context,"Use PIN, pattern or password",credentialAction);
+        addRow(card,credentialButton,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,10);
+        method=text("",13,MUTED,false);
         method.setLineSpacing(dp(3),1f);
         addRow(card,method,LayoutParams.MATCH_PARENT,LayoutParams.WRAP_CONTENT,12);
+        setBiometricAvailable(false);
+    }
+
+    private Button actionButton(Context context,String label,View.OnClickListener listener){
+        Button button=new Button(context);
+        button.setText(label);button.setAllCaps(false);button.setTextSize(16);
+        button.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        button.setGravity(Gravity.CENTER);button.setPadding(dp(14),dp(13),dp(14),dp(13));
+        button.setMinHeight(dp(56));button.setMinimumHeight(dp(56));
+        button.setStateListAnimator(null);button.setBackgroundTintList(null);
+        button.setOnClickListener(listener);
+        return button;
+    }
+    private void styleAction(Button button,boolean primary){
+        GradientDrawable shape=rounded(primary?LIME:Color.rgb(63,56,100),18);
+        if(!primary)shape.setStroke(dp(1),Color.rgb(150,141,199));
+        button.setTextColor(primary?Color.rgb(34,31,53):WHITE);
+        button.setBackground(new RippleDrawable(ColorStateList.valueOf(primary?0x33221f35:0x33FFFFFF),shape,null));
+    }
+    void setBiometricAvailable(boolean available){
+        biometricButton.setVisibility(available?VISIBLE:GONE);
+        styleAction(biometricButton,true);
+        styleAction(credentialButton,!available);
+        LinearLayout.LayoutParams params=(LinearLayout.LayoutParams)credentialButton.getLayoutParams();
+        params.topMargin=available?dp(10):0;credentialButton.setLayoutParams(params);
+        method.setText("Authenticated by Android. MoodMix never sees your credentials.");
     }
 
     private int dp(float value){return Math.round(value*density);}
