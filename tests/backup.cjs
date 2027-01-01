@@ -40,7 +40,7 @@ const server=http.createServer((req,res)=>{
    state.custom=[{id:'c123_ab',title:'My private idea',cat:'Build',m:15,e:'low',loc:'HO'}];state.fav=['c123_ab'];state.theme='dark';state.timer={id:'a1',end:Date.now()+10000};save();go('profile');
   });
   const password='example-unique-secret-1';
-  await p.getByRole('button',{name:'Create',exact:true}).click();
+  await p.getByRole('button',{name:'Create encrypted backup',exact:true}).click();
   await p.locator('#backupPassword').fill(password);
   await p.locator('#backupConfirm').fill(password);
   await p.getByRole('button',{name:'Choose save location'}).click();
@@ -72,7 +72,7 @@ const server=http.createServer((req,res)=>{
    state.history[0].title='Current distinct record';save();go('profile');
    window.readBackup=text;
   },{text,password});
-  await p.getByRole('button',{name:'Restore',exact:true}).click();
+  await p.getByRole('button',{name:'Restore encrypted backup',exact:true}).click();
   await p.locator('#backupPassword').fill('wrong-passphrase-12');
   await p.getByRole('button',{name:'Unlock backup'}).click();
   await p.getByText(/Incorrect password or damaged backup/).waitFor();
