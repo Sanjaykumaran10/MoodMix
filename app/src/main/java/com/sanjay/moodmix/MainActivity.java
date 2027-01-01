@@ -42,6 +42,7 @@ public final class MainActivity extends Activity {
     private String queuedPhoto=null;
     private String queuedWidget=null;
     private static final String ORIGIN = "https://moodmix.local";
+    private static final String PRIVACY_POLICY_URL = "https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html";
     @Override public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
         if(bundle!=null){String u=bundle.getString("captureUri");if(u!=null)cameraUri=Uri.parse(u);pickingPhoto=bundle.getBoolean("pickingPhoto");}
@@ -100,7 +101,7 @@ public final class MainActivity extends Activity {
             String type = null;
             if ("/index.html".equals(path)) type = "text/html";
             if ("/style.css".equals(path)) type = "text/css";
-            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path)) type = "application/javascript";
+            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path) || "/privacy.js".equals(path)) type = "application/javascript";
             if (type != null) {
                 try {
                     InputStream stream = getAssets().open(path.substring(1));
@@ -242,7 +243,15 @@ public final class MainActivity extends Activity {
         }catch(Exception ignored){}
         Toast.makeText(this,"Long-press your home screen, choose Widgets, then MoodMix.",Toast.LENGTH_LONG).show();
     }
+    private void openPrivacyPolicy() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_POLICY_URL)));
+        } catch (Exception e) {
+            Toast.makeText(this, "No browser available. The full policy is available here offline.", Toast.LENGTH_LONG).show();
+        }
+    }
     private final class Bridge {
+        @JavascriptInterface public void openPrivacyPolicy(){runOnUiThread(new Runnable(){public void run(){MainActivity.this.openPrivacyPolicy();}});}
         @JavascriptInterface public void syncWidget(String json){WidgetData.sync(getApplicationContext(),json);}
         @JavascriptInterface public void pinWidget(final boolean remedy){runOnUiThread(new Runnable(){public void run(){MainActivity.this.pinWidget(remedy);}});}
 

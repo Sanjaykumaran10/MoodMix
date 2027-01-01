@@ -1,29 +1,100 @@
 #!/usr/bin/env bash
-# Requires Android SDK platform 35, build-tools 35.0.0, and JDK 17+.
+# Requires Android SDK platform 36, build-tools 36.0.0, Python 3, and JDK 17+.
+# Official APKs must use the existing MoodMix certificate; test packages are isolated.
 set -euo pipefail
 cd "$(dirname "$0")"
+MODE="${1:---release}"
+if [[ $# -gt 1 || ! "$MODE" =~ ^--(release|unsigned|test)$ ]]; then
+  echo "Usage: $0 [--release|--unsigned|--test]" >&2; exit 2
+fi
+VERSION=1.0.1
+EXPECTED_CERT=9a765a671e601c8a25598fedfbac136e134191ce85b39b4eea8ee8c1847efadb
+
+if [[ "$MODE" == --release ]]; then
+  : "${MOODMIX_KEYSTORE:?Set MOODMIX_KEYSTORE to the original release keystore}"
+  : "${MOODMIX_KEY_ALIAS:?Set MOODMIX_KEY_ALIAS to the original key alias}"
+  : "${MOODMIX_KEY_PASS:?Set MOODMIX_KEY_PASS securely in the environment}"
+  [[ -f "$MOODMIX_KEYSTORE" ]] || { echo "Original release keystore not found; refusing to create a replacement." >&2; exit 1; }
+  KEYSTORE="$MOODMIX_KEYSTORE"
+  KEY_ALIAS="$MOODMIX_KEY_ALIAS"
+  export MOODMIX_STORE_PASS="${MOODMIX_STORE_PASS:-$MOODMIX_KEY_PASS}"
+fi
 : "${ANDROID_HOME:?Set ANDROID_HOME to your Android SDK path}"
-BT="${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/35.0.0}"
-JAR="${ANDROID_PLATFORM_JAR:-$ANDROID_HOME/platforms/android-35/android.jar}"
+BT="${ANDROID_BUILD_TOOLS:-$ANDROID_HOME/build-tools/36.0.0}"
+JAR="${ANDROID_PLATFORM_JAR:-$ANDROID_HOME/platforms/android-36/android.jar}"
 OUT="${OUT_DIR:-$PWD/build}"
-KEYSTORE="${MOODMIX_KEYSTORE:-$HOME/.android/moodmix-beta.jks}"
-KEY_ALIAS="${MOODMIX_KEY_ALIAS:-moodmixbeta}"
-export MOODMIX_KEY_PASS="${MOODMIX_KEY_PASS:-android}"
-rm -rf "$OUT/classes" "$OUT/dex" "$OUT/generated"
-mkdir -p "$OUT/classes" "$OUT/dex" "$OUT/generated" "$(dirname "$KEYSTORE")"
-"$BT/aapt2" compile --dir app/src/main/res -o "$OUT/resources.zip"
-"$BT/aapt2" link -o "$OUT/resources.apk" -I "$JAR" --manifest app/src/main/AndroidManifest.xml --java "$OUT/generated" -A app/src/main/assets "$OUT/resources.zip"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+# Work in a fresh, disposable directory. A failed build never replaces a release APK.
+WORK="$(mktemp -d "$OUT/moodmix-build.XXXXXX")"
+trap 'rm -rf -- "$WORK"' EXIT
+mkdir -p "$WORK/classes" "$WORK/dex" "$WORK/generated"
+[[ -r "$JAR" ]] || { echo "Android API 36 platform missing: $JAR" >&2; exit 1; }
+for tool in aapt2 d8 zipalign apksigner; do
+  [[ -x "$BT/$tool" ]] || { echo "Android build tool missing: $BT/$tool" >&2; exit 1; }
+done
+python3 tools/generate_privacy.py --check
+MANIFEST=app/src/main/AndroidManifest.xml
+
+if [[ "$MODE" == --test ]]; then
+  # Test installs cannot overwrite or access the user's official MoodMix app.
+  MANIFEST="$WORK/AndroidManifest.xml"
+  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.test"/' \
+      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.test.capture"/' \
+      -e 's/android:label="MoodMix"/android:label="MoodMix Test"/' \
+      app/src/main/AndroidManifest.xml > "$MANIFEST"
+  KEYSTORE="${MOODMIX_TEST_KEYSTORE:-$HOME/.android/moodmix-isolated-test.jks}"
+  [[ ! -e "${MOODMIX_KEYSTORE:-/nonexistent}" || ! "$KEYSTORE" -ef "${MOODMIX_KEYSTORE:-/nonexistent}" ]] || {
+    echo "Refusing to use the release keystore for a test build." >&2; exit 1;
+  }
+  KEY_ALIAS=moodmixtest
+  export MOODMIX_KEY_PASS=androidtest
+  export MOODMIX_STORE_PASS=androidtest
+  if [[ ! -f "$KEYSTORE" ]]; then
+    mkdir -p "$(dirname "$KEYSTORE")"
+    (umask 077; keytool -genkeypair -keystore "$KEYSTORE" -storepass:env MOODMIX_STORE_PASS \
+      -keypass:env MOODMIX_KEY_PASS -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 \
+      -validity 10000 -dname 'CN=MoodMix Isolated Test,O=MoodMix,C=IN' -storetype JKS)
+  fi
+fi
+
+"$BT/aapt2" compile --dir app/src/main/res -o "$WORK/resources.zip"
+"$BT/aapt2" link -o "$WORK/resources.apk" -I "$JAR" --manifest "$MANIFEST" \
+  --custom-package com.sanjay.moodmix --java "$WORK/generated" -A app/src/main/assets "$WORK/resources.zip"
+mapfile -d '' SOURCES < <(find app/src/main/java "$WORK/generated" -name '*.java' -print0)
 if [[ -n "${ECJ_JAR:-}" ]]; then
- java -jar "$ECJ_JAR" -8 -bootclasspath "$JAR" -d "$OUT/classes" $(find app/src/main/java "$OUT/generated" -name '*.java')
+  java -jar "$ECJ_JAR" -8 -bootclasspath "$JAR" -d "$WORK/classes" "${SOURCES[@]}"
 else
- javac -source 8 -target 8 -bootclasspath "$JAR" -d "$OUT/classes" $(find app/src/main/java "$OUT/generated" -name '*.java')
+  javac -source 8 -target 8 -bootclasspath "$JAR" -d "$WORK/classes" "${SOURCES[@]}"
 fi
-"$BT/d8" --lib "$JAR" --min-api 23 --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
-cp "$OUT/resources.apk" "$OUT/unsigned.apk"
-(cd "$OUT/dex" && zip -q "$OUT/unsigned.apk" classes.dex)
-"$BT/zipalign" -f 4 "$OUT/unsigned.apk" "$OUT/aligned.apk"
-if [ ! -f "$KEYSTORE" ]; then
- keytool -genkeypair -keystore "$KEYSTORE" -storepass:env MOODMIX_KEY_PASS -keypass:env MOODMIX_KEY_PASS -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=MoodMix Beta,O=MoodMix,C=IN' -storetype JKS
+mapfile -d '' CLASSES < <(find "$WORK/classes" -name '*.class' -print0)
+"$BT/d8" --lib "$JAR" --min-api 23 --output "$WORK/dex" "${CLASSES[@]}"
+cp "$WORK/resources.apk" "$WORK/unsigned.apk"
+(cd "$WORK/dex" && zip -q "$WORK/unsigned.apk" ./*.dex)
+"$BT/zipalign" -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
+"$BT/zipalign" -c 4 "$WORK/aligned.apk"
+
+if [[ "$MODE" == --unsigned ]]; then
+  mv -f "$WORK/aligned.apk" "$OUT/MoodMix-$VERSION-unsigned.apk"
+  echo "Unsigned build only; not installable. No signing key was used."
+  exit 0
 fi
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" --ks-pass env:MOODMIX_KEY_PASS --key-pass env:MOODMIX_KEY_PASS --out "$OUT/MoodMix-1.0.0.apk" "$OUT/aligned.apk"
-"$BT/apksigner" verify --verbose --print-certs "$OUT/MoodMix-1.0.0.apk"
+
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass env:MOODMIX_STORE_PASS --key-pass env:MOODMIX_KEY_PASS \
+  --out "$WORK/signed.apk" "$WORK/aligned.apk"
+VERIFY="$("$BT/apksigner" verify --verbose --print-certs "$WORK/signed.apk")"
+printf '%s\n' "$VERIFY"
+CERT="$(printf '%s\n' "$VERIFY" | awk -F ': ' '/^Signer #1 certificate SHA-256 digest: / {print tolower($2)}')"
+[[ "$CERT" =~ ^[0-9a-f]{64}$ ]] || { echo "Unable to validate signing certificate." >&2; exit 1; }
+if [[ "$MODE" == --release ]]; then
+  [[ "$CERT" == "$EXPECTED_CERT" ]] || {
+    echo "Release certificate mismatch; refusing to produce an incompatible upgrade." >&2; exit 1;
+  }
+  DEST="$OUT/MoodMix-$VERSION.apk"
+else
+  [[ "$CERT" != "$EXPECTED_CERT" ]] || { echo "Test build must not use the release certificate." >&2; exit 1; }
+  DEST="$OUT/MoodMix-$VERSION-test.apk"
+fi
+mv -f "$WORK/signed.apk" "$DEST"
+echo "Verified: $DEST"

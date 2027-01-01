@@ -2,15 +2,15 @@ const { chromium }=require('playwright');
 const assert=require('node:assert/strict'),path=require('node:path'),http=require('node:http'),fs=require('node:fs');
 const assets=path.resolve(__dirname,'../app/src/main/assets');
 const server=http.createServer((req,res)=>{
- const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js'].includes(name)){res.writeHead(404).end();return;}
+ const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js'].includes(name)){res.writeHead(404).end();return;}
  const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
  res.setHeader('Content-Type',types[path.extname(name)]);res.end(fs.readFileSync(path.join(assets,name)));
 });
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM}:{}),headless:true,args:['--no-sandbox']});
  const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true,reducedMotion:process.env.FULL_ANIMATION?'no-preference':'reduce'});
- await page.addInitScript(()=>{window.widgetSnapshot=[];window.widgetPin=[];window.Android={haptic(){},theme(){},syncWidget(json){window.widgetSnapshot=JSON.parse(json)},pinWidget(value){window.widgetPin.push(value)}}});
+ await page.addInitScript(()=>{window.widgetSnapshot=[];window.widgetPin=[];window.privacyOpened=0;window.Android={haptic(){},theme(){},openPrivacyPolicy(){window.privacyOpened++},syncWidget(json){window.widgetSnapshot=JSON.parse(json)},pinWidget(value){window.widgetPin.push(value)}}});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>errors.push(r.url()+': '+r.failure()?.errorText));
  page.setDefaultTimeout(10000);
  const shot=async(name)=>{if(process.env.SCREENSHOT_DIR){fs.mkdirSync(process.env.SCREENSHOT_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.SCREENSHOT_DIR,name+'.png')});}};
@@ -21,6 +21,18 @@ const server=http.createServer((req,res)=>{
  assert.equal(await page.evaluate(()=>BUILTIN.length),500);
  assert.equal(await page.evaluate(()=>window.widgetSnapshot.length),500);
  assert.equal(await page.evaluate(()=>new Set(BUILTIN.map(a=>a.title)).size),500);
+ const previousState=await page.evaluate(()=>localStorage.getItem('moodmix.v1'));
+ await page.locator('nav [data-page=profile]').click();
+ await page.getByRole('button',{name:'Privacy Policy →',exact:true}).click();
+ await page.getByRole('heading',{name:'Privacy Policy',exact:true}).waitFor();
+ assert.match(await page.locator('#screen').innerText(),/There is no account, advertising, analytics/);
+ assert.match(await page.locator('#screen').innerText(),/do not yet have separate MoodMix-managed encryption/);
+ await page.getByRole('button',{name:'Open online privacy policy ↗',exact:true}).click();
+ assert.equal(await page.evaluate(()=>window.privacyOpened),1);
+ await page.evaluate(()=>window.nativeBack());
+ await page.getByRole('heading',{name:'Your MoodMix.'}).waitFor();
+ assert.equal(await page.evaluate(()=>localStorage.getItem('moodmix.v1')),previousState);
+ await page.locator('nav [data-page=home]').click();
  await shot('home');
  await page.getByRole('button',{name:/Spin your mix/}).click();
  await shot('wheel');

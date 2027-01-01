@@ -41,16 +41,25 @@ Install the signed [MoodMix 1.0.0 APK](https://portfolio-psi-six-95.vercel.app/d
 
 Version 1.0.0 (version code 5) retains the package `com.sanjay.moodmix` and the original signing certificate used across beta versions 0.1.0–0.4.0, allowing in-place upgrades. Do not uninstall the previous app; doing so removes local memories and settings. Device-specific camera, gallery and launcher-widget behavior still requires physical-device verification. Future upgrades must use the same package and signing certificate. Keep the original private signing key securely backed up. Independently built APKs using a different key cannot update the official APK in place.
 
+## 1.0.1 compliance preparation
+
+The Phase 1 source update targets Android 16/API 36 (minimum API 23 is unchanged), uses version code 6, and preserves the official package and WebView/IndexedDB storage origin. The full privacy policy is available under You → About MoodMix → Privacy Policy, with an optional user-initiated browser link to [the public policy](https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html). The app stays offline and keeps the existing data model. Life Remedies includes a visible general-wellness disclaimer. App-level encryption and AAB packaging are planned separately; this is not a claim of Play Store approval.
+
 ## Build
 
 The Android project contains its manifest, Java Android wrapper, original icon, and bundled web source. It requires no AndroidX or Gradle dependencies. Linux or WSL build:
 
-1. Install JDK 17 or newer and Android SDK platform 35 plus build-tools 35.0.0 (Android Studio SDK Manager or sdkmanager).
+1. Install JDK 17 or newer, Python 3, the Android SDK platform 36 and build-tools 36.0.0 (Android Studio SDK Manager or sdkmanager).
 2. Set ANDROID_HOME to the SDK directory.
-3. Run `./build.sh`. For an existing signing key set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS as environment variables. Keep signing keys out of source control.
-4. The signed APK is produced at build/MoodMix-1.0.0.apk.
+3. For an unsigned compilation check, run `./build.sh --unsigned`.
+4. For an isolated installable test, run `./build.sh --test`. This produces a separate `com.sanjay.moodmix.test` application named MoodMix Test, using a test-only key. It can coexist with your official MoodMix installation and cannot access its existing memories. Do not uninstall the official app to test.
+5. For an official in-place upgrade, set MOODMIX_KEYSTORE, MOODMIX_KEY_ALIAS and MOODMIX_KEY_PASS securely in your local environment (optional MOODMIX_STORE_PASS if different), then run `./build.sh --release` (the default). The build refuses to create a replacement release key and refuses to deliver an APK if its SHA-256 signing certificate does not match the existing 1.0.0 APK.
 
-The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The default locally generated test keystore is stored outside the project, in ~/.android/moodmix-beta.jks. The original build's signing key is not included in this archive.
+The release APK is produced at build/MoodMix-1.0.1.apk only on successful verification. Keep the original private key and passwords outside version control; the repository contains only the public expected certificate fingerprint. Test builds use a separate test key at ~/.android/moodmix-isolated-test.jks, never the production key.
+
+The script also accepts ANDROID_BUILD_TOOLS and ANDROID_PLATFORM_JAR to override SDK paths, and ECJ_JAR to use the Eclipse Java compiler where javac is unavailable. The existing 1.0.0 APK remains the last distributed stable release until 1.0.1 has been device-tested and signed with the original certificate.
+
+The canonical privacy policy is docs/privacy-policy.json. Run `python3 tools/generate_privacy.py` after editing it; the generated offline privacy.js and public docs/privacy.html must match (`python3 tools/generate_privacy.py --check`). Do not change the public route without also updating the fixed Android browser URI.
 
 ## Browser development and smoke test
 

@@ -14,7 +14,7 @@ import java.util.UUID;
 
 /** Non-exported, per-capture URI grant to the system camera app. */
 public final class CaptureProvider extends ContentProvider {
-    static final String AUTHORITY = "com.sanjay.moodmix.capture";
+    private static String authority(Context context) { return context.getPackageName() + ".capture"; }
     static Uri create(Context context) throws Exception {
         File dir = new File(context.getCacheDir(), "moodmix-capture");
         if (!dir.exists() && !dir.mkdirs()) throw new java.io.IOException("Cannot create temporary directory");
@@ -23,10 +23,10 @@ public final class CaptureProvider extends ContentProvider {
         if (files != null) for (File f : files) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
         File file = new File(dir, UUID.randomUUID().toString() + ".jpg");
         if (!file.createNewFile()) throw new java.io.IOException("Cannot create temporary capture");
-        return Uri.parse("content://" + AUTHORITY + "/photo/" + file.getName());
+        return Uri.parse("content://" + authority(context) + "/photo/" + file.getName());
     }
     static File resolve(Context context, Uri uri) throws FileNotFoundException {
-        if (uri == null || !AUTHORITY.equals(uri.getAuthority()) || uri.getPathSegments().size()!=2
+        if (uri == null || !authority(context).equals(uri.getAuthority()) || uri.getPathSegments().size()!=2
                 || !"photo".equals(uri.getPathSegments().get(0))) throw new FileNotFoundException();
         String name=uri.getLastPathSegment();
         if(name==null||!name.matches("[a-f0-9-]{36}\\.jpg"))throw new FileNotFoundException();

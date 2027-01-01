@@ -1,0 +1,62 @@
+name: MoodMix compliance build
+on:
+  push:
+    branches:
+      - 'compliance/**'
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated policy and syntax
+        run: |
+          python3 tools/generate_privacy.py --check
+          bash -n build.sh
+          node tests/compliance.cjs
+          for file in app/src/main/assets/*.js tests/smoke.cjs; do node --check "$file"; done
+          if env -u MOODMIX_KEYSTORE -u MOODMIX_KEY_ALIAS -u MOODMIX_KEY_PASS bash build.sh --release; then
+            echo 'Release must not build without the original signing key'; exit 1
+          fi
+      - name: Install Android platform and build-tools 36
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Compile unsigned official build without secrets
+        run: bash build.sh --unsigned
+      - name: Compile isolated test APK
+        run: bash build.sh --test
+      - name: Inspect compiled manifests and signing
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-unsigned.apk > build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-test.apk > build/test-badging.txt
+          grep -F "name='com.sanjay.moodmix' versionCode='6' versionName='1.0.1'" build/official-badging.txt
+          grep -F "name='com.sanjay.moodmix.test' versionCode='6' versionName='1.0.1'" build/test-badging.txt
+          grep -F "targetSdkVersion:'36'" build/official-badging.txt
+          grep -F "targetSdkVersion:'36'" build/test-badging.txt
+          ! grep -F "android.permission.INTERNET" build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.1-test.apk
+      - name: Upload isolated Android test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoodMix-1.0.1-isolated-test
+          path: |
+            build/MoodMix-1.0.1-test.apk
+            build/official-badging.txt
+            build/test-badging.txt
+          retention-days: 7
+      - name: Install Chromium for the existing UI regression suite
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run UI regression tests
+        run: node tests/smoke.cjs
