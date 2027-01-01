@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Requires Android SDK platform 36, build-tools 36.0.0, Python 3, and JDK 17+.
-# Official APKs must use the existing MoodMix certificate; test packages are isolated.
+# New production package preserves the legacy installation. Release signing is pinned to a reviewed public certificate.
 set -euo pipefail
 cd "$(dirname "$0")"
 MODE="${1:---release}"
@@ -8,13 +8,23 @@ if [[ $# -gt 1 || ! "$MODE" =~ ^--(release|unsigned|test|bundle)$ ]]; then
   echo "Usage: $0 [--release|--unsigned|--test|--bundle]" >&2; exit 2
 fi
 VERSION=1.0.5
-EXPECTED_CERT=9a765a671e601c8a25598fedfbac136e134191ce85b39b4eea8ee8c1847efadb
+LEGACY_CERT=9a765a671e601c8a25598fedfbac136e134191ce85b39b4eea8ee8c1847efadb
+# This public-only pin must be set after the owner creates and backs up the new key.
+CERT_FILE=docs/release-certificate.sha256
+EXPECTED_CERT=""
+if [[ -f "$CERT_FILE" ]]; then
+  EXPECTED_CERT="$(tr -d '[:space:]' < "$CERT_FILE")"
+  [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ && "$EXPECTED_CERT" != "$LEGACY_CERT" ]] || {
+    echo "Invalid new release certificate pin." >&2; exit 1;
+  }
+fi
 
 if [[ "$MODE" == --release ]]; then
-  : "${MOODMIX_KEYSTORE:?Set MOODMIX_KEYSTORE to the original release keystore}"
-  : "${MOODMIX_KEY_ALIAS:?Set MOODMIX_KEY_ALIAS to the original key alias}"
+  [[ -n "$EXPECTED_CERT" ]] || { echo "New release certificate is not pinned. Refusing to sign." >&2; exit 1; }
+  : "${MOODMIX_KEYSTORE:?Set MOODMIX_KEYSTORE to the new permanent release keystore}"
+  : "${MOODMIX_KEY_ALIAS:?Set MOODMIX_KEY_ALIAS to the permanent release key alias}"
   : "${MOODMIX_KEY_PASS:?Set MOODMIX_KEY_PASS securely in the environment}"
-  [[ -f "$MOODMIX_KEYSTORE" ]] || { echo "Original release keystore not found; refusing to create a replacement." >&2; exit 1; }
+  [[ -f "$MOODMIX_KEYSTORE" ]] || { echo "Permanent release keystore not found; refusing to create a replacement." >&2; exit 1; }
   KEYSTORE="$MOODMIX_KEYSTORE"
   KEY_ALIAS="$MOODMIX_KEY_ALIAS"
   export MOODMIX_STORE_PASS="${MOODMIX_STORE_PASS:-$MOODMIX_KEY_PASS}"
@@ -39,8 +49,8 @@ MANIFEST=app/src/main/AndroidManifest.xml
 if [[ "$MODE" == --test ]]; then
   # Test installs cannot overwrite or access the user's official MoodMix app.
   MANIFEST="$WORK/AndroidManifest.xml"
-  sed -e 's/package="com.sanjay.moodmix"/package="com.sanjay.moodmix.backuptest"/' \
-      -e 's/android:authorities="com.sanjay.moodmix.capture"/android:authorities="com.sanjay.moodmix.backuptest.capture"/' \
+  sed -e 's/package="com.sanjay.moodmix.app"/package="com.sanjay.moodmix.backuptest"/' \
+      -e 's/android:authorities="com.sanjay.moodmix.app.capture"/android:authorities="com.sanjay.moodmix.backuptest.capture"/' \
       -e 's/android:label="MoodMix"/android:label="MoodMix Backup Test"/' \
       app/src/main/AndroidManifest.xml > "$MANIFEST"
   KEYSTORE="${MOODMIX_TEST_KEYSTORE:-$HOME/.android/moodmix-backup-test.jks}"
@@ -110,7 +120,7 @@ if [[ "$MODE" == --release ]]; then
   }
   DEST="$OUT/MoodMix-$VERSION.apk"
 else
-  [[ "$CERT" != "$EXPECTED_CERT" ]] || { echo "Test build must not use the release certificate." >&2; exit 1; }
+  [[ "$CERT" != "$EXPECTED_CERT" && "$CERT" != "$LEGACY_CERT" ]] || { echo "Test build must not use the release certificate." >&2; exit 1; }
   DEST="$OUT/MoodMix-$VERSION-test.apk"
 fi
 mv -f "$WORK/signed.apk" "$DEST"

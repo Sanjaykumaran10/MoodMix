@@ -26,7 +26,7 @@ jobs:
           node tests/compliance.cjs
           for file in app/src/main/assets/*.js tests/smoke.cjs; do node --check "$file"; done
           if env -u MOODMIX_KEYSTORE -u MOODMIX_KEY_ALIAS -u MOODMIX_KEY_PASS bash build.sh --release; then
-            echo 'Release must not build without the original signing key'; exit 1
+            echo 'Release must not build without the pinned key and credentials'; exit 1
           fi
       # setup-android v4; pinned to the inspected upstream commit. Hosted runners may not ship sdkmanager.
       - name: Install Android SDK, platform and build-tools 36
@@ -53,7 +53,7 @@ jobs:
         run: |
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.5-unsigned.apk > build/official-badging.txt
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.5-test.apk > build/test-badging.txt
-          grep -F "name='com.sanjay.moodmix' versionCode='10' versionName='1.0.5'" build/official-badging.txt
+          grep -F "name='com.sanjay.moodmix.app' versionCode='10' versionName='1.0.5'" build/official-badging.txt
           grep -F "name='com.sanjay.moodmix.backuptest' versionCode='10' versionName='1.0.5'" build/test-badging.txt
           grep -F "targetSdkVersion:'36'" build/official-badging.txt
           grep -F "targetSdkVersion:'36'" build/test-badging.txt
@@ -81,17 +81,24 @@ jobs:
           export BUNDLE_AAPT2="$RUNNER_TEMP/moodmix-bundletools/aapt2"
           bash build.sh --bundle
           java -jar "$BUNDLETOOL_JAR" dump manifest --bundle=build/MoodMix-1.0.5-Play-unsigned.aab --module=base > build/bundle-manifest.xml
-          python3 -c 'import xml.etree.ElementTree as ET; root=ET.parse("build/bundle-manifest.xml").getroot(); ns="{http://schemas.android.com/apk/res/android}"; assert root.attrib["package"]=="com.sanjay.moodmix"; assert root.attrib[ns+"versionCode"]=="10"; assert root.attrib[ns+"versionName"]=="1.0.5"; assert root.find("uses-sdk").attrib[ns+"targetSdkVersion"]=="36"; assert not any(x.attrib.get(ns+"name")=="android.permission.INTERNET" for x in root.findall("uses-permission"))'
+          python3 -c 'import xml.etree.ElementTree as ET; root=ET.parse("build/bundle-manifest.xml").getroot(); ns="{http://schemas.android.com/apk/res/android}"; assert root.attrib["package"]=="com.sanjay.moodmix.app"; assert root.attrib[ns+"versionCode"]=="10"; assert root.attrib[ns+"versionName"]=="1.0.5"; assert root.find("uses-sdk").attrib[ns+"targetSdkVersion"]=="36"; assert not any(x.attrib.get(ns+"name")=="android.permission.INTERNET" for x in root.findall("uses-permission"))'
           java -jar "$BUNDLETOOL_JAR" build-apks --bundle=build/MoodMix-1.0.5-Play-unsigned.aab --output="$RUNNER_TEMP/moodmix-verify.apks" --mode=universal --aapt2="$BUNDLE_AAPT2" --ks="$HOME/.android/moodmix-backup-test.jks" --ks-pass=pass:androidtest --ks-key-alias=moodmixtest --key-pass=pass:androidtest
           unzip -p "$RUNNER_TEMP/moodmix-verify.apks" universal.apk > "$RUNNER_TEMP/moodmix-verify.apk"
           "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$RUNNER_TEMP/moodmix-verify.apk"
           "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$RUNNER_TEMP/moodmix-verify.apk" > build/bundle-generated-badging.txt
-          grep -F "name='com.sanjay.moodmix' versionCode='10' versionName='1.0.5'" build/bundle-generated-badging.txt
+          grep -F "name='com.sanjay.moodmix.app' versionCode='10' versionName='1.0.5'" build/bundle-generated-badging.txt
+      - name: Prepare public signing tools and checksums for the offline handoff
+        run: |
+          mkdir -p build/signing-tools
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" build/signing-tools/
+          cp "$RUNNER_TEMP/moodmix-bundletools/bundletool.jar" build/signing-tools/
+          (cd build && sha256sum MoodMix-1.0.5-unsigned.apk MoodMix-1.0.5-Play-unsigned.aab signing-tools/*.jar > release-sha256.txt)
       - name: Upload isolated Android test build
         uses: actions/upload-artifact@v4
         with:
           name: MoodMix-1.0.5-isolated-test
           path: |
+            build/MoodMix-1.0.5-unsigned.apk
             build/MoodMix-1.0.5-test.apk
             build/MoodMix-1.0.5-Play-unsigned.aab
             build/bundle-manifest.xml
@@ -100,6 +107,13 @@ jobs:
             build/migration-base-badging.txt
             build/official-badging.txt
             build/test-badging.txt
+            build/release-sha256.txt
+          retention-days: 7
+      - name: Upload public signing tools (no keys or credentials)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoodMix-public-signing-tools
+          path: build/signing-tools/
           retention-days: 7
       - name: Install Chromium for the existing UI regression suite
         run: |

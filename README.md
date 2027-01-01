@@ -90,3 +90,8 @@ The native lock cover uses a responsive, scrollable MoodMix-branded layout with 
 The lock cover always provides a phone PIN, pattern or password option; Android 11+ devices with a currently usable strong biometric also show a separate biometrics option. Lock enable/disable requires device credentials. No app-specific PIN or biometric data is stored. This revision uses a new isolated test package, `com.sanjay.moodmix.credentialtest`.
 
 Use `./build.sh --bundle` with BUNDLETOOL_JAR and BUNDLE_AAPT2 set to official tools (see CI for pinned versions). This emits a validated **unsigned** App Bundle using the existing production package. No release or upload signing key is generated. See docs/play-console-preparation.md before signing, enrolling in Play App Signing, or uploading.
+
+
+## 1.0.5 — separate production identity and portable backup
+
+The original signing key is unavailable. The new permanent production application ID is **com.sanjay.moodmix.app**; the original app remains installed as com.sanjay.moodmix and retains its data. There is no automatic migration from old versions without an export. The separate backup test package com.sanjay.moodmix.backuptest can create password-protected portable backups for import into this new production app. See docs/backup-migration.md. The CI unsigned APK/AAB contain the new production identity. Do not install or publish until the new permanent signing key, certificate fingerprint, and real-device side-by-side restore have been verified. The release guard requires the public-only SHA-256 pin in docs/release-certificate.sha256, never a private key in the repository.

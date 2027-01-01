@@ -8,7 +8,7 @@
     {
       "heading": "Scope",
       "paragraphs": [
-        "This policy applies to the offline MoodMix Android app (com.sanjay.moodmix), including versions 1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.0.4 and 1.0.5. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
+        "This policy applies to the offline MoodMix Android app, including the original package (com.sanjay.moodmix) and the separate current package (com.sanjay.moodmix.app). Versions 1.0.0–1.0.4 do not support portable backups; from version 1.0.5 they are available. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
       ]
     },
     {

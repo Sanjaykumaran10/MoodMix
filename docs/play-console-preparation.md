@@ -1,5 +1,5 @@
 # MoodMix — Play Console preparation (draft)
-Version 1.0.4 • version code 9 • 1 January 2027
+Version 1.0.5 • version code 10 • 1 January 2027
 
 This is a working checklist, not a representation that Google Play has approved MoodMix. Verify the final answers against the exact signed bundle, actual distribution practices, and the live Play Console forms before submitting.
 
@@ -7,8 +7,8 @@ This is a working checklist, not a representation that Google Play has approved 
 
 | Item | Value |
 |---|---|
-| Production application ID | `com.sanjay.moodmix` |
-| Version | 1.0.4 (9) |
+| Production application ID | `com.sanjay.moodmix.app` |
+| Version | 1.0.5 (10) |
 | Minimum / target Android API | 23 / 36 |
 | Distribution artifact | Validated unsigned App Bundle, pending authorized upload signing |
 | Ads / subscriptions / purchases | None in this build |
@@ -21,11 +21,11 @@ This is a working checklist, not a representation that Google Play has approved 
 
 ## 1. Protect upgrade compatibility and signing
 
-- [ ] Recover the original MoodMix 1.0.0 production signing key and verify its public certificate fingerprint against build.sh.
-- [ ] Preserve this key across distribution channels. When setting up Play App Signing, use the existing app signing key if continuing upgrades for existing sideloaded installations. A newly generated unrelated signing key cannot ordinarily update those installations.
+- [ ] Use the approved new production identity, com.sanjay.moodmix.app. Keep the original installation com.sanjay.moodmix intact. It cannot be upgraded or export its local data without the old key.
+- [ ] Create the new permanent app signing key, back it up privately, and pin its public certificate in docs/release-certificate.sha256. To preserve upgrades between the new sideloaded and Play distributions, enroll this new app signing key in Play App Signing; confirm Play upload certificate requirements.
 - [ ] Register or select an authorized Play upload key and store it safely. Do not commit keystores, credentials or passphrases.
 - [ ] Sign the validated unsigned .aab privately using the registered upload signing key. Do not upload a debug/test-signed AAB, and do not assume the upload certificate is the distribution certificate.
-- [ ] Verify production package/version, signing certificate compatibility and the Play-generated APK on an upgrade test device. Never uninstall the original installation merely to resolve a signing mismatch.
+- [ ] Verify new production package/version, signing certificate compatibility, backup/restore and the Play-generated APK. Never uninstall the original installation to resolve a signing mismatch.
 
 ## 2. Store listing draft
 
@@ -41,11 +41,11 @@ Find something meaningful to do with MoodMix. Explore activity ideas matched to 
 - Record completed activities, notes, selected photos and mood reflections.
 - Filter, save and personalize your activity choices.
 - View memory recaps and use home screen widgets for built-in activities.
-- Keep records on your device, with local encryption and optional Android device-authentication lock.
+- Keep records on your device, with local encryption and optional Android device-authentication lock. Export or restore encrypted password-protected backups from version 1.0.5.
 
 No account, ads or in-app purchases are required. Core features work offline. MoodMix provides general lifestyle and wellness ideas, not medical advice, diagnosis, treatment or crisis assistance.
 
-**Assets still to prepare:** 512×512 Play icon, 1024×500 feature graphic, and actual phone screenshots of the home, activities, memories and settings screens, including any device disclosures required in Play Console. Use only screenshots with fictional test data. The lock screen intentionally prevents screenshots when app lock is enabled; a truthful demonstration capture must be prepared without weakening production screenshot protection.
+**Prepared store assets:** 512×512 icon, 1024×500 feature graphic and seven phone previews from the bundled UI. Verify actual phone screenshots for submission; the updated backup controls are not yet shown in the prior store pack.
 
 ## 3. Data safety and App content guidance
 
@@ -54,7 +54,7 @@ The app uses mood reflections, user notes, optional photos and activity preferen
 | Form area | Proposed response or developer action |
 |---|---|
 | Collection | No user data transmitted off device by MoodMix, based on current source; confirm all SDKs and release channels. |
-| Sharing | No app-driven sharing with a third party; user-selected camera/gallery intents and separately opened browser site remain subject to the system providers' own practices. |
+| Sharing | No app-driven sharing with a third party; user-selected camera/gallery and document-provider intents, optional encrypted backup files, and separately opened browser site remain subject to the system providers' own practices. |
 | Account | No MoodMix accounts, so no account-deletion link is applicable; local deletion is available in settings. |
 | Optional local data | User-created notes, photos, mood reflections and completion history; describe these in privacy policy even if not collected in the Play form. |
 | Encryption | Local AES-256-GCM using Android Keystore. Do not misrepresent this as network encryption or claim protection against a compromised device. |
