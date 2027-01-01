@@ -43,7 +43,13 @@ public final class MainActivity extends Activity {
     private WebView web;
     private LockScreenView lockCover;
     private boolean appDark=false;
-    private boolean covered=false, resumed=false, unlockPending=false;
+    private volatile boolean covered=false, resumed=false;
+    private boolean unlockPending=false;
+    private BackupFiles backupFiles;
+    private String queuedBackupEvent=null;
+    boolean backupAccessible(){return resumed&&!covered&&!isFinishing();}
+    void backupEvent(String kind,String message){runOnUiThread(()->{if(isFinishing()||isDestroyed())return;queuedBackupEvent="window.receiveBackupEvent && window.receiveBackupEvent("+org.json.JSONObject.quote(kind)+","+org.json.JSONObject.quote(message)+")";flushBackupEvent();});}
+    private void flushBackupEvent(){if(ready&&backupAccessible()&&queuedBackupEvent!=null){String event=queuedBackupEvent;queuedBackupEvent=null;web.evaluateJavascript(event,null);}}
     private int authAction=0; // 1 unlock, 2 enable, 3 disable
     private static final int AUTH_REQUEST=1703;
     private CancellationSignal authCancellation;
@@ -73,7 +79,7 @@ public final class MainActivity extends Activity {
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         web.setVisibility(View.VISIBLE);
         if(!lockEnabled())getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        if(ready)web.evaluateJavascript("window.securityChanged && window.securityChanged()",null);
+        if(ready)web.evaluateJavascript("window.securityChanged && window.securityChanged()",null);flushBackupEvent();
     }
     private void finishAuth(boolean success){
         int action=authAction;authAction=0;authCancellation=null;
@@ -152,6 +158,7 @@ public final class MainActivity extends Activity {
     private static final String PRIVACY_POLICY_URL = "https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html";
     @Override public void onCreate(Bundle bundle) {
         super.onCreate(bundle);
+        backupFiles=new BackupFiles(this);
         if(bundle!=null){String u=bundle.getString("captureUri");if(u!=null)cameraUri=Uri.parse(u);pickingPhoto=bundle.getBoolean("pickingPhoto");}
         root = new FrameLayout(this);
         web = new WebView(this);
@@ -189,7 +196,7 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new WebViewClient() {
             @Override public void onPageFinished(WebView view,String url){
-                if((ORIGIN+"/index.html").equals(url)){ready=true;if(queuedPhoto!=null){web.evaluateJavascript(queuedPhoto,null);queuedPhoto=null;}if(queuedWidget!=null){web.evaluateJavascript(queuedWidget,null);queuedWidget=null;}}
+                if((ORIGIN+"/index.html").equals(url)){ready=true;if(queuedPhoto!=null){web.evaluateJavascript(queuedPhoto,null);queuedPhoto=null;}if(queuedWidget!=null){web.evaluateJavascript(queuedWidget,null);queuedWidget=null;}flushBackupEvent();}
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return !request.getUrl().toString().equals(ORIGIN + "/index.html");
@@ -216,7 +223,7 @@ public final class MainActivity extends Activity {
             String type = null;
             if ("/index.html".equals(path)) type = "text/html";
             if ("/style.css".equals(path)) type = "text/css";
-            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path) || "/privacy.js".equals(path) || "/security.js".equals(path)) type = "application/javascript";
+            if ("/app.js".equals(path) || "/activities.js".equals(path) || "/remedies.js".equals(path) || "/memories.js".equals(path) || "/widgets.js".equals(path) || "/privacy.js".equals(path) || "/security.js".equals(path) || "/backup.js".equals(path)) type = "application/javascript";
             if (type != null) {
                 try {
                     InputStream stream = getAssets().open(path.substring(1));
@@ -273,6 +280,7 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onActivityResult(int request,int code,Intent data){
         super.onActivityResult(request,code,data);
+        if(backupFiles.result(request,code,data))return;
         if(request==AUTH_REQUEST){if(authAction!=0&&authCancellation==null)finishAuth(code==RESULT_OK);return;}
         if(request!=PHOTO_REQUEST)return;
         pickingPhoto=false;
@@ -370,8 +378,16 @@ public final class MainActivity extends Activity {
         }
     }
     @Override protected void onPause(){super.onPause();resumed=false;unlockPending=false;if(lockEnabled())showLocked();}
-    @Override protected void onResume(){super.onResume();resumed=true;if(unlockPending){unlockPending=false;showUnlocked();}else if(covered)lockCover.setBiometricAvailable(strongBiometricsAvailable());}
+    @Override protected void onResume(){super.onResume();resumed=true;if(unlockPending){unlockPending=false;showUnlocked();}else if(covered)lockCover.setBiometricAvailable(strongBiometricsAvailable());flushBackupEvent();}
     private final class Bridge {
+        @JavascriptInterface public boolean beginBackupWrite(){return backupFiles.begin();}
+        @JavascriptInterface public boolean appendBackupChunk(String part){return backupFiles.append(part);}
+        @JavascriptInterface public void chooseBackupDestination(){runOnUiThread(()->backupFiles.choose(true));}
+        @JavascriptInterface public void chooseBackupFile(){runOnUiThread(()->backupFiles.choose(false));}
+        @JavascriptInterface public int backupReadLength(){return backupFiles.readLength();}
+        @JavascriptInterface public String readBackupChunk(int offset){return backupFiles.readChunk(offset);}
+        @JavascriptInterface public void clearBackupTransfer(){backupFiles.clear();}
+
         @JavascriptInterface public String secureSeal(String value,String purpose){return SecureStore.seal(value,purpose);}
         @JavascriptInterface public String secureOpen(String value,String purpose){return SecureStore.open(value,purpose);}
         @JavascriptInterface public boolean lockEnabled(){return MainActivity.this.lockEnabled();}
@@ -393,7 +409,7 @@ public final class MainActivity extends Activity {
         web.evaluateJavascript("window.nativeBack && window.nativeBack()", new android.webkit.ValueCallback<String>(){public void onReceiveValue(String value){if (!"true".equals(value)) finish();}});
     }
     @Override protected void onDestroy() {
-        authAction=0;if(authCancellation!=null)authCancellation.cancel();
+        backupFiles.dispose();queuedBackupEvent=null;authAction=0;if(authCancellation!=null)authCancellation.cancel();
         root.removeView(web); web.removeJavascriptInterface("Android"); web.destroy(); super.onDestroy();
     }
 }

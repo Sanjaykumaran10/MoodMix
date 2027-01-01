@@ -8,7 +8,7 @@
     {
       "heading": "Scope",
       "paragraphs": [
-        "This policy applies to the offline MoodMix Android app (com.sanjay.moodmix), including versions 1.0.0, 1.0.1, 1.0.2, 1.0.3 and 1.0.4. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
+        "This policy applies to the offline MoodMix Android app (com.sanjay.moodmix), including versions 1.0.0, 1.0.1, 1.0.2, 1.0.3, 1.0.4 and 1.0.5. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
       ]
     },
     {
@@ -32,7 +32,7 @@
         "MoodMix uses Android's app-private storage, blocks network loading in its embedded interface, and disables automatic app backup. In versions 1.0.0 and 1.0.1, memories and reflections do not yet have separate MoodMix-managed encryption or an app lock. Anyone with access to your unlocked app may see them. Do not use the app to store highly sensitive information.",
         "From version 1.0.2, saved activity history, preferences, notes, mood records and saved photo copies are encrypted with AES-GCM using a key maintained by Android Keystore. Older records are converted locally when the app opens. Optional app lock uses Android device authentication (supported biometrics or device credentials); MoodMix does not receive or store biometric information. This lock hides the app when it goes into the background and blocks app screenshots while enabled. Temporary camera files may exist before capture processing completes. Encryption does not guarantee protection on a compromised device or erasure of residual storage copies.",
         "From version 1.0.2, the app also provides a Delete all data option under You → Privacy & security. After confirmation, Android clears the app’s local storage and closes the app. No original gallery image is deleted.",
-        "There is no automatic cloud synchronization or portable backup. Clearing storage or uninstalling permanently removes local MoodMix records; it does not delete an original image already stored in your gallery or by another provider."
+        "There is no automatic cloud synchronization. From version 1.0.5, you can manually create an encrypted backup file using a password you choose and restore it on a compatible MoodMix installation. The file contains completed activities, memories, selected photos and preferences, encrypted with AES-256-GCM and a password-derived key. The password is not saved by MoodMix and cannot be recovered. You choose the file provider and destination; that provider may synchronize the encrypted file under its own policy. Clearing storage or uninstalling removes local records but does not remove backup files or original gallery photos. Delete any exported backups separately if desired. Older versions do not support portable backups."
       ]
     },
     {

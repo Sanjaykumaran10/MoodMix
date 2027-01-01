@@ -8,7 +8,7 @@ const output=path.resolve(process.env.STORE_ASSET_DIR||'build/store-assets');
 fs.mkdirSync(output,{recursive:true});
 const server=http.createServer((req,res)=>{
  const filename=req.url==='/'?'index.html':req.url.slice(1);
- if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js','security.js'].includes(filename)){res.writeHead(404).end();return}
+ if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js','security.js','backup.js'].includes(filename)){res.writeHead(404).end();return}
  const types={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'application/javascript; charset=utf-8'};
  res.setHeader('Content-Type',types[path.extname(filename)]);res.end(fs.readFileSync(path.join(assets,filename)));
 });

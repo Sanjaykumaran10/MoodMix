@@ -13,8 +13,8 @@ const bridge = read('app/src/main/java/com/sanjay/moodmix/MainActivity.java');
 const policy = JSON.parse(read('docs/privacy-policy.json'));
 const html = read('docs/privacy.html');
 assert.match(manifest, /package="com\.sanjay\.moodmix"/);
-assert.match(manifest, /android:versionCode="9"/);
-assert.match(manifest, /android:versionName="1\.0\.4"/);
+assert.match(manifest, /android:versionCode="10"/);
+assert.match(manifest, /android:versionName="1\.0\.5"/);
 assert.match(manifest, /android:minSdkVersion="23"/);
 assert.match(manifest, /android:targetSdkVersion="36"/);
 assert.match(manifest, /android:allowBackup="false"/);
@@ -51,7 +51,7 @@ const ctx = vm.createContext({
   },
   localStorage:{getItem(k){return k==='moodmix.v1'?stored:null},setItem(k,v){stored=v;written++}},
   BUILTIN:[{id:'a1',title:'Original activity'}],
-  photoBusy:false,savingMemory:false,captureDraft:null,
+  photoBusy:false,savingMemory:false,captureDraft:null,backupBusy:false,selectedBackup:null,
   releasePhotos(){},capturePage(){},syncWidgets(){},window:{scrollTo(){},Android:mockBridge},
   Android:mockBridge,
   setTimeout,clearTimeout,setInterval(){return 0},clearInterval(){},

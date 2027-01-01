@@ -2,7 +2,7 @@ const { chromium }=require('playwright');
 const assert=require('node:assert/strict'),path=require('node:path'),http=require('node:http'),fs=require('node:fs');
 const assets=path.resolve(__dirname,'../app/src/main/assets');
 const server=http.createServer((req,res)=>{
- const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js','security.js'].includes(name)){res.writeHead(404).end();return;}
+ const name=req.url==='/'?'index.html':req.url.slice(1); if(!['index.html','style.css','app.js','activities.js','remedies.js','memories.js','widgets.js','privacy.js','security.js','backup.js'].includes(name)){res.writeHead(404).end();return;}
  const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8'};
  res.setHeader('Content-Type',types[path.extname(name)]);res.end(fs.readFileSync(path.join(assets,name)));
 });
