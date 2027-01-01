@@ -36,14 +36,21 @@ final class WidgetData {
         JSONArray a=new JSONArray(json);ArrayList<Idea> out=new ArrayList<>();
         for(int i=0;i<a.length();i++){
             JSONObject o=a.getJSONObject(i);String id=o.getString("id"),title=o.getString("title"),cat=o.getString("category");int m=o.getInt("m");
-            if(!id.matches("[ac][a-zA-Z0-9_]+")||title.isEmpty()||title.length()>160||cat.length()>40||m<1||m>180)continue;
+            if(!id.matches("a[a-zA-Z0-9_]+")||title.isEmpty()||title.length()>160||cat.length()>40||m<1||m>180)continue;
             out.add(new Idea(id,title,cat,m));
         }return out;
     }
     static ArrayList<Idea> getPool(Context c){
         SharedPreferences p=prefs(c);
         if(p.contains(POOL)){
-            try{return parsePool(p.getString(POOL,"[]"));}catch(Exception ignored){return new ArrayList<>();}
+            try{
+                String value=p.getString(POOL,"[]");
+                if(value.startsWith(SecureStore.PREFIX)){String plain=SecureStore.open(value,"widget-pool");return plain==null?new ArrayList<>():parsePool(plain);}
+                // Convert old cached suggestions; discard custom titles rather than expose them on the launcher.
+                ArrayList<Idea> ideas=parsePool(value);String encrypted=SecureStore.seal(serializePool(ideas),"widget-pool");
+                if(encrypted!=null)p.edit().putString(POOL,encrypted).commit();
+                return ideas;
+            }catch(Exception ignored){return new ArrayList<>();}
         }
         ArrayList<Idea> out=new ArrayList<>();String cat="";int index=0;
         try(BufferedReader reader=new BufferedReader(new InputStreamReader(c.getAssets().open("activities.txt"),"UTF-8"))){
@@ -52,12 +59,22 @@ final class WidgetData {
         }catch(Exception ignored){}
         return out;
     }
+    private static String serializePool(ArrayList<Idea> pool)throws Exception{
+        JSONArray array=new JSONArray();for(Idea idea:pool){JSONObject item=new JSONObject();item.put("id",idea.id);item.put("title",idea.title);item.put("category",idea.category);item.put("m",idea.minutes);array.put(item);}return array.toString();
+    }
     static synchronized void sync(Context c,String json){
         if(json==null||json.length()>600000)return;
-        try{parsePool(json);}catch(Exception e){return;}
-        SharedPreferences p=prefs(c);
-        if(json.equals(p.getString(POOL,null)))return;
-        p.edit().putString(POOL,json).apply();
+        try{
+            String clean=serializePool(parsePool(json));
+            SharedPreferences p=prefs(c);
+            String old=p.getString(POOL,"");
+            if(old.startsWith(SecureStore.PREFIX)&&clean.equals(SecureStore.open(old,"widget-pool")))return;
+            String encrypted=SecureStore.seal(clean,"widget-pool");
+            if(encrypted==null||!p.edit().putString(POOL,encrypted).commit())return;
+            refresh(c);
+        }catch(Exception ignored){}
+    }
+    static void refresh(Context c){
         AppWidgetManager manager=AppWidgetManager.getInstance(c);
         int[] ids=manager.getAppWidgetIds(new ComponentName(c,MixWidgetProvider.class));
         for(int id:ids)MixWidgetProvider.render(c,manager,id,false);

@@ -1,0 +1,125 @@
+name: MoodMix compliance build
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated policy and syntax
+        run: |
+          python3 tools/generate_privacy.py --check
+          bash -n build.sh
+          node tests/compliance.cjs
+          for file in app/src/main/assets/*.js tests/smoke.cjs; do node --check "$file"; done
+          if env -u MOODMIX_KEYSTORE -u MOODMIX_KEY_ALIAS -u MOODMIX_KEY_PASS bash build.sh --release; then
+            echo 'Release must not build without the pinned key and credentials'; exit 1
+          fi
+      # setup-android v4; pinned to the inspected upstream commit. Hosted runners may not ship sdkmanager.
+      - name: Install Android SDK, platform and build-tools 36
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.0.0"
+      - name: Confirm Android tools
+        run: |
+          command -v sdkmanager
+          test -f "$ANDROID_HOME/platforms/android-36/android.jar"
+          test -x "$ANDROID_HOME/build-tools/36.0.0/aapt2"
+      - name: Compile unsigned official build without secrets
+        run: bash build.sh --unsigned
+      - name: Compile isolated test APK
+        run: bash build.sh --test
+      - name: Build matching Phase 1 migration base
+        run: |
+          mkdir -p "$RUNNER_TEMP/moodmix-migration-base"
+          git archive 37f897f5304898e50bddc96a2d5523a29db94623 | tar -x -C "$RUNNER_TEMP/moodmix-migration-base"
+          sed -i 's/com.sanjay.moodmix.test/com.sanjay.moodmix.backuptest/g; s/MoodMix Test/MoodMix Backup Test/g' "$RUNNER_TEMP/moodmix-migration-base/build.sh"
+          MOODMIX_TEST_KEYSTORE="$HOME/.android/moodmix-backup-test.jks" OUT_DIR="$PWD/build" bash "$RUNNER_TEMP/moodmix-migration-base/build.sh" --test
+          mv build/MoodMix-1.0.1-test.apk build/MoodMix-1.0.1-credential-migration-base.apk
+      - name: Inspect compiled manifests and signing
+        run: |
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.5-unsigned.apk > build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.5-test.apk > build/test-badging.txt
+          grep -F "name='com.sanjay.moodmix.app' versionCode='10' versionName='1.0.5'" build/official-badging.txt
+          grep -F "name='com.sanjay.moodmix.backuptest' versionCode='10' versionName='1.0.5'" build/test-badging.txt
+          grep -F "targetSdkVersion:'36'" build/official-badging.txt
+          grep -F "targetSdkVersion:'36'" build/test-badging.txt
+          ! grep -F "android.permission.INTERNET" build/official-badging.txt
+          grep -F "android.permission.USE_BIOMETRIC" build/official-badging.txt
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging build/MoodMix-1.0.1-credential-migration-base.apk > build/migration-base-badging.txt
+          grep -F "name='com.sanjay.moodmix.backuptest' versionCode='6' versionName='1.0.1'" build/migration-base-badging.txt
+          for apk in build/MoodMix-1.0.1-credential-migration-base.apk build/MoodMix-1.0.5-test.apk; do
+            "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest:' > "$apk.cert"
+          done
+          cmp build/MoodMix-1.0.1-credential-migration-base.apk.cert build/MoodMix-1.0.5-test.apk.cert
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs build/MoodMix-1.0.5-test.apk
+      - name: Install pinned Android App Bundle tools
+        run: |
+          mkdir -p "$RUNNER_TEMP/moodmix-bundletools"
+          curl --fail --location --retry 3 'https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar' -o "$RUNNER_TEMP/moodmix-bundletools/bundletool.jar"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $RUNNER_TEMP/moodmix-bundletools/bundletool.jar" | sha256sum -c
+          curl --fail --location --retry 3 'https://dl.google.com/dl/android/maven2/com/android/tools/build/aapt2/8.13.2-14304508/aapt2-8.13.2-14304508-linux.jar' -o "$RUNNER_TEMP/moodmix-bundletools/aapt2.jar"
+          unzip -p "$RUNNER_TEMP/moodmix-bundletools/aapt2.jar" aapt2 > "$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          chmod +x "$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          "$RUNNER_TEMP/moodmix-bundletools/aapt2" version
+      - name: Build and validate unsigned Play App Bundle
+        run: |
+          export BUNDLETOOL_JAR="$RUNNER_TEMP/moodmix-bundletools/bundletool.jar"
+          export BUNDLE_AAPT2="$RUNNER_TEMP/moodmix-bundletools/aapt2"
+          bash build.sh --bundle
+          java -jar "$BUNDLETOOL_JAR" dump manifest --bundle=build/MoodMix-1.0.5-Play-unsigned.aab --module=base > build/bundle-manifest.xml
+          python3 -c 'import xml.etree.ElementTree as ET; root=ET.parse("build/bundle-manifest.xml").getroot(); ns="{http://schemas.android.com/apk/res/android}"; assert root.attrib["package"]=="com.sanjay.moodmix.app"; assert root.attrib[ns+"versionCode"]=="10"; assert root.attrib[ns+"versionName"]=="1.0.5"; assert root.find("uses-sdk").attrib[ns+"targetSdkVersion"]=="36"; assert not any(x.attrib.get(ns+"name")=="android.permission.INTERNET" for x in root.findall("uses-permission"))'
+          java -jar "$BUNDLETOOL_JAR" build-apks --bundle=build/MoodMix-1.0.5-Play-unsigned.aab --output="$RUNNER_TEMP/moodmix-verify.apks" --mode=universal --aapt2="$BUNDLE_AAPT2" --ks="$HOME/.android/moodmix-backup-test.jks" --ks-pass=pass:androidtest --ks-key-alias=moodmixtest --key-pass=pass:androidtest
+          unzip -p "$RUNNER_TEMP/moodmix-verify.apks" universal.apk > "$RUNNER_TEMP/moodmix-verify.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify "$RUNNER_TEMP/moodmix-verify.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt2" dump badging "$RUNNER_TEMP/moodmix-verify.apk" > build/bundle-generated-badging.txt
+          grep -F "name='com.sanjay.moodmix.app' versionCode='10' versionName='1.0.5'" build/bundle-generated-badging.txt
+      - name: Prepare public signing tools and checksums for the offline handoff
+        run: |
+          mkdir -p build/signing-tools
+          cp "$ANDROID_HOME/build-tools/36.0.0/lib/apksigner.jar" build/signing-tools/
+          cp "$RUNNER_TEMP/moodmix-bundletools/bundletool.jar" build/signing-tools/
+          (cd build && sha256sum MoodMix-1.0.5-unsigned.apk MoodMix-1.0.5-Play-unsigned.aab signing-tools/*.jar > release-sha256.txt)
+      - name: Upload isolated Android test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoodMix-1.0.5-isolated-test
+          path: |
+            build/MoodMix-1.0.5-unsigned.apk
+            build/MoodMix-1.0.5-test.apk
+            build/MoodMix-1.0.5-Play-unsigned.aab
+            build/bundle-manifest.xml
+            build/bundle-generated-badging.txt
+            build/MoodMix-1.0.1-credential-migration-base.apk
+            build/migration-base-badging.txt
+            build/official-badging.txt
+            build/test-badging.txt
+            build/release-sha256.txt
+          retention-days: 7
+      - name: Upload public signing tools (no keys or credentials)
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoodMix-public-signing-tools
+          path: build/signing-tools/
+          retention-days: 7
+      - name: Install Chromium for the existing UI regression suite
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Run UI regression tests
+        run: node tests/smoke.cjs
+      - name: Test encrypted backup and restore
+        run: node tests/backup.cjs

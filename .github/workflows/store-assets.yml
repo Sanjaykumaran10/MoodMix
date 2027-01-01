@@ -1,0 +1,63 @@
+name: MoodMix store asset previews
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/store-assets.cjs'
+      - '.github/workflows/store-assets.yml'
+      - 'app/src/main/assets/**'
+      - 'app/src/main/res/drawable/ic_moodmix.xml'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser renderer
+        run: |
+          npm install --no-save --no-package-lock playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Capture the bundled UI and render original store graphics
+        run: node tests/store-assets.cjs
+      - name: Validate image dimensions and color channels
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          p=Path('build/store-assets')
+          def jpg_info(filename):
+              b=filename.read_bytes()
+              assert b[:2]==b"\xff\xd8" and b[-2:]==b"\xff\xd9",filename
+              i=2
+              while i<len(b):
+                  assert b[i]==255,(filename,i)
+                  while b[i]==255:i+=1
+                  marker=b[i];i+=1
+                  length=int.from_bytes(b[i:i+2],"big")
+                  if marker in (0xc0,0xc1,0xc2,0xc3):
+                      height,width,components=struct.unpack(">HHB",b[i+3:i+8])
+                      return (width,height),components
+                  i+=length
+              raise ValueError(f"No JPEG frame: {filename}")
+          png=(p/'app-icon.png').read_bytes()
+          assert png[:8]==b"\x89PNG\r\n\x1a\n"
+          assert struct.unpack(">IIBB",png[16:26])==(512,512,8,6) and len(png)<=1024*1024
+          expected={'feature-graphic.jpg':(1024,500)}
+          expected.update({f.name:(1080,1920) for f in p.glob('0[1-7]-*.jpg')})
+          assert len(expected)==8,list(expected)
+          for filename,size in expected.items():
+              actual,components=jpg_info(p/filename)
+              assert actual==size and components==3,(filename,actual,components)
+              print(filename,size,"RGB")
+          PY
+      - name: Upload review pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoodMix-1.0.5-store-assets
+          path: build/store-assets/
+          retention-days: 14

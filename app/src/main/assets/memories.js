@@ -15,12 +15,39 @@ function photoDB(){
  });
  return photoDbPromise;
 }
-async function photoOperation(mode,key,blob){
+async function rawPhoto(mode,key,value){
  const db=await photoDB();return new Promise((ok,no)=>{
-  let value;const tx=db.transaction('photos',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('photos');
-  const req=mode==='get'?store.get(key):mode==='put'?store.put(blob,key):store.delete(key);
-  req.onsuccess=()=>value=req.result;tx.oncomplete=()=>ok(value);tx.onerror=()=>no(tx.error||req.error);tx.onabort=()=>no(tx.error||new Error('Photo storage interrupted'));
+  let result;const tx=db.transaction('photos',mode==='get'||mode==='keys'?'readonly':'readwrite'),store=tx.objectStore('photos');
+  const req=mode==='get'?store.get(key):mode==='keys'?store.getAllKeys():mode==='put'?store.put(value,key):store.delete(key);
+  req.onsuccess=()=>result=req.result;tx.oncomplete=()=>ok(result);tx.onerror=()=>no(tx.error||req.error);tx.onabort=()=>no(tx.error||new Error('Photo storage interrupted'));
  });
+}
+function photoData(blob){return new Promise((ok,no)=>{const reader=new FileReader();reader.onload=()=>ok(reader.result);reader.onerror=()=>no(reader.error);reader.readAsDataURL(blob)})}
+function photoBlob(data){
+ if(typeof data!=='string'||!data.startsWith('data:image/')||!data.includes(';base64,'))throw new Error('Invalid photo');
+ const [header,raw]=data.split(','),decoded=atob(raw),bytes=new Uint8Array(decoded.length);
+ for(let i=0;i<decoded.length;i++)bytes[i]=decoded.charCodeAt(i);
+ return new Blob([bytes],{type:header.slice(5,-7)});
+}
+async function encryptedPhoto(blob,key){return {secure:sealRecord(await photoData(blob),'photo:'+key)}}
+async function migratePhotos(){
+ if(!nativeSecurity())return;
+ for(const key of await rawPhoto('keys')){
+  const record=await rawPhoto('get',key);
+  if(record instanceof Blob)await rawPhoto('put',key,await encryptedPhoto(record,key));
+  else if(!record||typeof record.secure!=='string'||!record.secure.startsWith(SECURE_PREFIX))throw new Error('Unrecognized stored photo');
+ }
+}
+async function photoOperation(mode,key,blob){
+ if(mode==='put')return rawPhoto('put',key,nativeSecurity()?await encryptedPhoto(blob,key):blob);
+ if(mode==='delete')return rawPhoto('delete',key);
+ const record=await rawPhoto('get',key);
+ if(record===undefined)return undefined;
+ if(record instanceof Blob){
+  if(nativeSecurity())await rawPhoto('put',key,await encryptedPhoto(record,key));
+  return record;
+ }
+ return photoBlob(openRecord(record.secure,'photo:'+key));
 }
 function releasePhotos(){for(const u of photoURLs)URL.revokeObjectURL(u);photoURLs.clear()}
 function setPhotoImage(img,blob){if(!img||!img.isConnected||!blob)return;const old=img.getAttribute('src');if(old&&photoURLs.has(old)){URL.revokeObjectURL(old);photoURLs.delete(old)}const url=URL.createObjectURL(blob);photoURLs.add(url);img.src=url;img.hidden=false;img.parentElement.classList.add('has-photo')}
@@ -76,6 +103,8 @@ function pickMemoryPhoto(camera){
  }
 }
 window.receiveNativePhoto=function(data,error){
+ if(typeof booting!=='undefined'&&booting){bootCallbacks.push(()=>window.receiveNativePhoto(data,error));return}
+ if(storageBlocked)return;
  photoBusy=false;if(!captureDraft||page!=='capture')return;
  if(error){toast(error);capturePage();return}
  if(data){try{const raw=atob(data.split(',')[1]),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);captureDraft.photo=new Blob([bytes],{type:'image/jpeg'});captureDraft.removePhoto=false}catch(e){toast('Could not prepare this photo.')}}capturePage();

@@ -24,25 +24,26 @@ const LOC={any:'Anywhere',H:'At home',O:'At work',C:'Commuting',X:'Outdoors'};
 const ENERGY={any:'Any energy',low:'Low',mid:'Medium',high:'High'};
 const TIME=[0,5,10,15,20,30,60];
 const defaults={theme:'light',mood:'',time:0,loc:'any',energy:'any',interests:CATS.map(c=>c.id),custom:[],fav:[],history:[],recent:[],hidden:[],onboard:false,timer:null};
-let state;try{state={...defaults,...JSON.parse(localStorage.getItem('moodmix.v1')||'{}')}}catch(_){state={...defaults}}
+let state,storageBlocked=false,booting=true;const bootCallbacks=[];try{state={...defaults,...loadSecureState()}}catch(_){storageBlocked=true;state={...defaults}}
 state.hidden=Array.isArray(state.hidden)?state.hidden.filter(id=>BUILTIN.some(a=>a.id===id)):[];
 state.interests=Array.isArray(state.interests)?state.interests.filter(id=>CATS.some(c=>c.id===id)):defaults.interests;
 let page='home', result=null, source='random', currentCat='', spinBusy=false, rotation=0, sessionTimer=null, libraryCategory='all', historyTab='done', toastTimer, mysteryBusy=false, filterDraft={};
 const screen=document.getElementById('screen'), overlay=document.getElementById('overlay');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){try{localStorage.setItem('moodmix.v1',JSON.stringify(state));syncWidgets();return true}catch(e){toast('Storage unavailable; changes are temporary');return false}}
+function save(){if(storageBlocked)return false;try{saveSecureState(state);syncWidgets();return true}catch(e){toast('Secure storage unavailable; changes were not saved');return false}}
 function cat(id){return CATS.find(c=>c.id===id)||CATS[0]}
 function all(){return [...BUILTIN.filter(a=>!state.hidden.includes(a.id)),...state.custom]}
 function lookup(id){return all().find(a=>a.id===id)}
 function pulse(){try{if(window.Android)Android.haptic();else if(navigator.vibrate)navigator.vibrate(24)}catch(_){}}
 function toast(s){const t=document.getElementById('toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2300)}
 function applyTheme(){document.documentElement.dataset.theme=state.theme;document.getElementById('theme').textContent=state.theme==='dark'?'☀':'☾';try{window.Android?.theme(state.theme==='dark')}catch(_){}}
-function toggleTheme(){state.theme=state.theme==='dark'?'light':'dark';save();applyTheme()}
-function go(p){if(spinBusy||mysteryBusy||photoBusy||savingMemory){toast('Wait for your current action to finish');return}if(page==='capture'&&p!=='capture'&&captureDraft){persistCapture();captureDraft=null;state.pendingCapture=null;save()}page=p;closeSheet();render();window.scrollTo(0,0)}
+function toggleTheme(){if(storageBlocked||booting||backupBusy)return;state.theme=state.theme==='dark'?'light':'dark';save();applyTheme()}
+function go(p){if(storageBlocked||booting)return;if(spinBusy||mysteryBusy||photoBusy||savingMemory||backupBusy){toast('Wait for your current action to finish');return}if(page==='capture'&&p!=='capture'&&captureDraft){persistCapture();captureDraft=null;state.pendingCapture=null;save()}page=p;closeSheet();render();window.scrollTo(0,0)}
 function render(){
+ if(storageBlocked)return;
  releasePhotos();
- document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page||(page==='library'&&b.dataset.page==='home')||(['result','mystery'].includes(page)&&b.dataset.page==='spin')||(page==='capture'&&b.dataset.page==='history')));
- ({home:home,spin:spin,remedies:remedies,history:history,profile:profile,library:library,mystery:mystery,result:resultPage,capture:capturePage}[page]||home)();
+ document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page||(page==='library'&&b.dataset.page==='home')||(['result','mystery'].includes(page)&&b.dataset.page==='spin')||(page==='capture'&&b.dataset.page==='history')||(page==='privacy'&&b.dataset.page==='profile'));b.setAttribute('aria-current',b.classList.contains('active')?'page':'false')});
+ ({home:home,spin:spin,remedies:remedies,history:history,profile:profile,library:library,mystery:mystery,result:resultPage,capture:capturePage,privacy:privacyPolicyPage}[page]||home)();
  updateTimer();
 }
 function summary(){return [state.time?state.time+' min or less':'Any time',LOC[state.loc],ENERGY[state.energy]].join(' · ')}
@@ -148,7 +149,7 @@ function revealMystery(){
  setTimeout(()=>{mysteryBusy=false;source='mystery';currentCat='';remember(a);go('result')},500)
 }
 function remedies(){
- screen.innerHTML='<div class="eyebrow">Little reminders for real life</div><h1>Life remedies.</h1><p class="sub">Gentle ideas for how you feel. Choose a card, take a small step.</p><input id="remedySearch" class="search" placeholder="How are you feeling?" aria-label="Search remedies" oninput="renderRemedyCards()"><div id="remedyCards" class="remedy-grid"></div>';renderRemedyCards();
+ screen.innerHTML='<div class="eyebrow">Little reminders for real life</div><h1>Life remedies.</h1><p class="sub">Gentle ideas for how you feel. Choose a card, take a small step.</p><p class="small wellness-note">General lifestyle suggestions, not medical or mental health advice. If you need professional care or support, contact a qualified professional.</p><input id="remedySearch" class="search" placeholder="How are you feeling?" aria-label="Search remedies" oninput="renderRemedyCards()"><div id="remedyCards" class="remedy-grid"></div>';renderRemedyCards();
 }
 function renderRemedyCards(){const q=(document.getElementById('remedySearch')?.value||'').trim().toLowerCase();const items=REMEDIES.map((r,i)=>({r,i})).filter(({r})=>!q||(remedyPrompt(r)+' '+r[2]).toLowerCase().includes(q));document.getElementById('remedyCards').innerHTML=items.length?items.map(({r,i})=>'<button class="remedy-card" onclick="remedy('+i+')"><span class="emoji">'+r[0]+'</span><small>'+esc(remedyPrompt(r))+'</small><p>'+esc(r[2])+'</p><em>Find an activity →</em></button>').join(''):'<div class="empty" style="grid-column:1/-1">No matching reminders.</div>'}
 function remedy(i){const r=REMEDIES[i];state.mood=r[4];save();showCategory(r[3])}
@@ -176,9 +177,30 @@ function history(){
  if(historyTab==='memories')hydratePhotos();updateTimer();
 }
 function setHistory(t){historyTab=t;render()}
-function profile(){screen.innerHTML='<div class="eyebrow">Make it your own</div><h1>Your MoodMix.</h1><p class="sub">Everything stays on this device.</p><div class="section-head"><h2>Preferences</h2></div><div class="card"><div class="settings-row"><div><strong>My categories</strong><p>'+state.interests.length+' selected for the wheel</p></div><button onclick="openInterests()">Edit →</button></div><div class="settings-row"><div><strong>Activity filters</strong><p>'+esc(summary())+'</p></div><button onclick="openFilters()">Edit →</button></div><div class="settings-row"><div><strong>Appearance</strong><p>'+state.theme+' mode</p></div><button onclick="toggleTheme();profile()">Switch</button></div><div class="settings-row"><div><strong>Android widgets</strong><p>Daily Mix & Life Remedy</p></div><button onclick="openWidgetSetup()">Set up →</button></div><div class="settings-row"><div><strong>Hidden activities</strong><p>'+state.hidden.length+' ideas hidden</p></div><button onclick="hiddenActivities()">Manage →</button></div><div class="settings-row"><div><strong>Custom activities</strong><p>'+state.custom.length+' personal ideas</p></div><button onclick="addCustom()">Add +</button></div></div><div class="section-head"><h2>My activities</h2></div><div class="list">'+(state.custom.map(a=>'<div class="list-item"><div><p>'+esc(a.title)+'</p><small class="small">'+cat(a.cat).name+' · '+a.m+' min</small></div><button class="danger" aria-label="Delete activity" onclick="deleteCustom(\''+a.id+'\')">×</button></div>').join('')||'<div class="empty">Create your own activity to make the mix personal.</div>')+'</div><div class="card spaced"><h3>About MoodMix</h3><p class="sub spaced">Version 1.0.0 · Offline<br>No account, internet or ads required. Activity suggestions are not medical or professional advice.</p></div>'}
+function profile(){screen.innerHTML='<div class="eyebrow">Make it your own</div><h1>Your MoodMix.</h1><p class="sub">Your data is stored on this device.</p><div class="section-head"><h2>Preferences</h2></div><div class="card"><div class="settings-row"><div><strong>My categories</strong><p>'+state.interests.length+' selected for the wheel</p></div><button onclick="openInterests()">Edit →</button></div><div class="settings-row"><div><strong>Activity filters</strong><p>'+esc(summary())+'</p></div><button onclick="openFilters()">Edit →</button></div><div class="settings-row"><div><strong>Appearance</strong><p>'+state.theme+' mode</p></div><button onclick="toggleTheme();profile()">Switch</button></div><div class="settings-row"><div><strong>Android widgets</strong><p>Daily Mix & Life Remedy</p></div><button onclick="openWidgetSetup()">Set up →</button></div><div class="settings-row"><div><strong>Hidden activities</strong><p>'+state.hidden.length+' ideas hidden</p></div><button onclick="hiddenActivities()">Manage →</button></div><div class="settings-row"><div><strong>Custom activities</strong><p>'+state.custom.length+' personal ideas</p></div><button onclick="addCustom()">Add +</button></div></div><div class="section-head"><h2>My activities</h2></div><div class="list">'+(state.custom.map(a=>'<div class="list-item"><div><p>'+esc(a.title)+'</p><small class="small">'+cat(a.cat).name+' · '+a.m+' min</small></div><button class="danger" aria-label="Delete activity" onclick="deleteCustom(\''+a.id+'\')">×</button></div>').join('')||'<div class="empty">Create your own activity to make the mix personal.</div>')+'</div>'+securityCard()+'<div class="card spaced"><h3>About MoodMix</h3><p class="sub spaced">Version 1.0.5 · Offline<br>No account, internet or ads required. Activity suggestions are not medical or professional advice.</p><button class="outline spaced" style="width:100%" onclick="go(\'privacy\')">Privacy Policy →</button></div>'}
+function securityCard(){
+ return '<div class="section-head"><h2>Privacy &amp; security</h2></div><div class="card"><div class="settings-row"><div><strong>Local encryption</strong><p>Memories, photos and activity history are protected by Android Keystore.</p></div></div><div class="settings-row"><div><strong>App lock</strong><p>'+ (lockSetting()?'On · Device authentication required':'Off · Optional device authentication')+'</p></div><button aria-label="'+ (lockSetting()?'Disable app lock':'Enable app lock')+'" onclick="changeLock()">'+(lockSetting()?'Turn off':'Turn on')+'</button></div><div class="settings-row"><div><strong>Encrypted backup</strong><p>Keep a password-protected copy of memories and settings.</p></div><button aria-label="Create encrypted backup" onclick="startBackup()">Create</button></div><div class="settings-row"><div><strong>Restore backup</strong><p>Import a previously saved MoodMix backup.</p></div><button aria-label="Restore encrypted backup" onclick="startRestore()">Restore</button></div><div class="settings-row"><div><strong>Delete all data</strong><p>Reset this MoodMix installation. This cannot be undone.</p></div><button class="danger" onclick="eraseAll()">Reset</button></div></div>';
+}
+function storageFailure(){
+ storageBlocked=true;booting=false;bootCallbacks.length=0;
+ document.querySelector('.top').hidden=true;document.querySelector('.nav').hidden=true;
+ screen.innerHTML='<div class="card"><h1>Secure storage unavailable</h1><p class="sub">Your existing records have not been reset. Close and reopen MoodMix to retry. If the issue continues, contact support before clearing any data.</p><button class="outline spaced" onclick="location.reload()">Retry</button><button class="outline spaced danger" onclick="eraseAll()">Reset all data…</button></div>';
+}
+function privacyPolicyPage(){
+ const policy=PRIVACY_POLICY;
+ screen.innerHTML='<button class="outline privacy-back" onclick="go(\'profile\')">← Back to You</button><h1>Privacy Policy</h1><p class="sub">Last updated: '+esc(policy.updated)+' · '+esc(policy.developer)+'</p>'+
+ '<div class="card privacy-card"><p class="small">This full policy is available without an internet connection.</p><button class="outline spaced" style="width:100%" onclick="openOnlinePrivacyPolicy()">Open online privacy policy ↗</button></div>'+
+ policy.sections.map(section=>'<div class="card spaced privacy-card"><h2>'+esc(section.heading)+'</h2>'+section.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+'</div>').join('')+
+ '<div class="card spaced privacy-card"><h2>Contact</h2><p>'+esc(policy.contact)+'</p></div>';
+}
+function openOnlinePrivacyPolicy(){
+ try{
+  if(window.Android?.openPrivacyPolicy){Android.openPrivacyPolicy();return}
+  window.open(PRIVACY_POLICY.url,'_blank','noopener,noreferrer');
+ }catch(e){toast('The full privacy policy is available here offline.')}
+}
 function openSheet(title,sub,body){overlay.hidden=false;overlay.innerHTML='<section class="sheet" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="grab"></div><div class="sheet-head"><div><h2>'+esc(title)+'</h2><p class="sub">'+esc(sub)+'</p></div><button class="sheet-close" aria-label="Close" onclick="closeSheet()">×</button></div>'+body+'</section>';document.body.style.overflow='hidden'}
-function closeSheet(){overlay.hidden=true;overlay.innerHTML='';document.body.style.overflow=''}
+function closeSheet(){if(backupBusy)return;selectedBackup=null;overlay.hidden=true;overlay.innerHTML='';document.body.style.overflow=''}
 function openFilters(){if(spinBusy||mysteryBusy)return;filterDraft={time:state.time,loc:state.loc,energy:state.energy};drawFilters()}
 function drawFilters(){
  openSheet('Make it fit','Pick the time and setting you have right now.',
@@ -198,5 +220,11 @@ function addCustom(){
 }
 function deleteCustom(id){if(state.timer?.id===id){toast('Cancel or complete this timer first.');return}openSheet('Remove activity?','Completed history will remain.','<button class="primary" onclick="confirmDelete(\''+id+'\')">Remove custom activity</button><button class="outline spaced" style="width:100%" onclick="closeSheet()">Keep it</button>')}
 function confirmDelete(id){state.custom=state.custom.filter(a=>a.id!==id);state.fav=state.fav.filter(x=>x!==id);state.recent=state.recent.filter(x=>x!==id);if(result?.id===id)result=null;save();closeSheet();render();toast('Activity removed')}
-window.nativeBack=function(){if(!overlay.hidden){closeSheet();return true}if(spinBusy||mysteryBusy||photoBusy||savingMemory)return true;if(page==='capture'){exitCapture();return true}if(page!=='home'){go('home');return true}return false}
-initMemories();resumeCapture();syncWidgets();applyTheme();render();if(!state.onboard){state.onboard=true;save();setTimeout(()=>openInterests(true),200)}
+window.nativeBack=function(){if(storageBlocked||booting)return false;if(backupBusy)return true;if(!overlay.hidden){closeSheet();return true}if(spinBusy||mysteryBusy||photoBusy||savingMemory)return true;if(page==='capture'){exitCapture();return true}if(page==='privacy'){go('profile');return true}if(page!=='home'){go('home');return true}return false}
+async function startApp(){
+ screen.innerHTML='<p role="status" class="sub">Opening secure storage…</p>';
+ if(storageBlocked){storageFailure();return}
+ try{await migratePhotos()}catch(_){storageFailure();return}
+ booting=false;initMemories();resumeCapture();syncWidgets();applyTheme();render();bootCallbacks.splice(0).forEach(fn=>fn());if(!state.onboard){state.onboard=true;save();setTimeout(()=>openInterests(true),200)}
+}
+startApp();

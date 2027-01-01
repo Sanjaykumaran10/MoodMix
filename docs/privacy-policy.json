@@ -1,0 +1,53 @@
+{
+  "title": "MoodMix — Privacy Policy",
+  "updated": "1 January 2027",
+  "url": "https://portfolio-psi-six-95.vercel.app/moodmix/privacy.html",
+  "contact": "tsanjaykumaran10@gmail.com",
+  "developer": "Sanjay Kumaran V",
+  "sections": [
+    {
+      "heading": "Scope",
+      "paragraphs": [
+        "This policy applies to the offline MoodMix Android app, including the original package (com.sanjay.moodmix) and the separate current package (com.sanjay.moodmix.app). Versions 1.0.0–1.0.4 do not support portable backups; from version 1.0.5 they are available. MoodMix helps you discover activities, keep personal reflections, and record memories. It is not a medical device, diagnostic tool, therapy service, or emergency service."
+      ]
+    },
+    {
+      "heading": "Information processed on your device",
+      "paragraphs": [
+        "MoodMix stores your selected moods, activity preferences, filters, favorites, custom activity titles, completed activities, timers, and app appearance locally. If you choose to capture a memory, it also stores your photo, optional reflection, and before/after mood selections.",
+        "There is no account, advertising, analytics, tracking SDK, developer-operated backend, or INTERNET permission. MoodMix does not independently send your records to the developer or sell them. Mood and reflection information is optional; you can skip memory capture and still use the app."
+      ]
+    },
+    {
+      "heading": "Camera, gallery and widgets",
+      "paragraphs": [
+        "If you choose Camera or Gallery, Android launches its camera or document picker. MoodMix receives only the image you select or capture, resizes and re-encodes it as JPEG, and stores the saved copy locally. Temporary camera copies are removed after processing; abandoned temporary copies are cleaned on a later capture. MoodMix does not request broad photo, storage or camera access.",
+        "Your selected activity filters and eligible activity titles are stored locally for Android home-screen widgets. Custom activity titles may be visible on a widget you choose to add, but memory photos, reflections and mood history are not shown on widgets. Your device's camera, document provider and launcher may handle their own information under their own policies. From version 1.0.2, the widget uses built-in activities only; custom activity titles remain inside MoodMix."
+      ]
+    },
+    {
+      "heading": "Retention, deletion and security",
+      "paragraphs": [
+        "Your information is kept on your device until you delete it, clear MoodMix's app storage, or uninstall the app. You can remove an individual memory or delete a completed activity and its linked memory from the Activity tab. Favorite and custom activities can also be removed.",
+        "MoodMix uses Android's app-private storage, blocks network loading in its embedded interface, and disables automatic app backup. In versions 1.0.0 and 1.0.1, memories and reflections do not yet have separate MoodMix-managed encryption or an app lock. Anyone with access to your unlocked app may see them. Do not use the app to store highly sensitive information.",
+        "From version 1.0.2, saved activity history, preferences, notes, mood records and saved photo copies are encrypted with AES-GCM using a key maintained by Android Keystore. Older records are converted locally when the app opens. Optional app lock uses Android device authentication (supported biometrics or device credentials); MoodMix does not receive or store biometric information. This lock hides the app when it goes into the background and blocks app screenshots while enabled. Temporary camera files may exist before capture processing completes. Encryption does not guarantee protection on a compromised device or erasure of residual storage copies.",
+        "From version 1.0.2, the app also provides a Delete all data option under You → Privacy & security. After confirmation, Android clears the app’s local storage and closes the app. No original gallery image is deleted.",
+        "There is no automatic cloud synchronization. From version 1.0.5, you can manually create an encrypted backup file using a password you choose and restore it on a compatible MoodMix installation. The file contains completed activities, memories, selected photos and preferences, encrypted with AES-256-GCM and a password-derived key. The password is not saved by MoodMix and cannot be recovered. You choose the file provider and destination; that provider may synchronize the encrypted file under its own policy. Clearing storage or uninstalling removes local records but does not remove backup files or original gallery photos. Delete any exported backups separately if desired. Older versions do not support portable backups."
+      ]
+    },
+    {
+      "heading": "Wellness and safety",
+      "paragraphs": [
+        "MoodMix offers general lifestyle, learning, recreation and relaxation ideas only. It does not diagnose, treat or prevent any medical or mental health condition. Suggestions and mood records are not professional health advice. Consult a qualified professional if you need health advice or support. If you are in immediate danger, contact local emergency services.",
+        "Choose activities that suit your circumstances and abilities. Commuting activities are for passengers; do not use MoodMix while driving."
+      ]
+    },
+    {
+      "heading": "Online policy and contact",
+      "paragraphs": [
+        "Opening the online privacy policy launches your browser at your request; the browser and website host may process ordinary web-request information such as an IP address. This is separate from MoodMix's local records. Sending a support email is voluntary and shares only what you choose to include.",
+        "For privacy questions or support, contact the developer at the email below. Please do not send private photos, mood records or reflections. This policy will be updated if the app's data practices change."
+      ]
+    }
+  ]
+}
